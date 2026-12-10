@@ -41,6 +41,12 @@ Ricardo/
 - `game1/game1.html` 里「音乐播放失败」的提示文案由 `game.html` 改为 `game1.html`。
 - `game4/` 改造成联机版（见下），其余 HTML 内容未改动；音频引用（`music.mp3`、`oneclick.mp3`、首页各 mp3）保持原样。
 
+## 首页入口说明
+
+- **Game 3** 有两个入口：`Game 3 · Cards（联机版）` 指向公网服务地址（`index.html` 里带注释的那一行，隧道重启后改它），`Game 3 · Cards（单机 / 人机）` 指向仓库内的 `game3/game3.html`。
+- **Game 4** 暂时下架，首页显示「重做中（暂不开放）」；文件仍在 `game4/`，等重做。
+- **Game 5** 仓库里本来就没有文件，入口保留。
+
 ## Game 3 联机（Cards）
 
 `game3/` 增加了大厅和中继服务端：

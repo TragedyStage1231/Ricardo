@@ -257,6 +257,9 @@
             color: #34495e; text-decoration: none; transition: all 0.3s; font-weight: 600;
         }
         .game-item:hover { background: #fff; border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(108, 178, 235, 0.2); }
+        .game-item .gi-note { display: block; font-size: 11px; font-weight: 500; color: #7d8ea6; margin-top: 4px; letter-spacing: .5px; }
+        .game-item.gi-sub { padding: 10px 15px; font-size: 13px; color: #6b7a90; background: rgba(255,255,255,0.35); }
+        .game-item.disabled { opacity: .42; cursor: not-allowed; pointer-events: none; border-style: dashed; }
         .close-btn { background: transparent; border: none; color: #95a5a6; font-size: 1rem; cursor: pointer; transition: 0.3s; }
         .close-btn:hover { color: #e74c3c; }
     </style>
@@ -381,8 +384,10 @@
             <div class="game-list">
                 <a href="game1/game1.html" class="game-item">Game 1 · 启程</a>
                 <a href="game2/game2.html" class="game-item">Game 2 · 迷境</a>
-                <a href="game3/game3.html" class="game-item">Game 3 · 深渊</a>
-                <a href="game4/game4.html" class="game-item">Game 4 · 苍穹</a>
+                <!-- Game 3 联机地址：每次重启隧道都会变，改下面这一行即可 -->
+                <a href="https://metropolitan-distributor-encouraging-evanescence.trycloudflare.com/game3.html" class="game-item">Game 3 · Cards（联机版）<span class="gi-note">公网服务 · 两人各开一次</span></a>
+                <a href="game3/game3.html" class="game-item gi-sub">Game 3 · Cards（单机 / 人机）</a>
+                <div class="game-item disabled">Game 4 · 重做中（暂不开放）</div>
                 <a href="game5/game5.html" class="game-item">Game 5 · 终焉</a>
             </div>
             <button class="close-btn" onclick="toggleGameModal(false)">关闭</button>
