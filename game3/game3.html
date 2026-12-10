@@ -579,17 +579,32 @@ function netRefreshTarget() {
 }
 
 const RELAY_RAW = 'https://tragedystage1231.github.io/Ricardo/relay.json';
+const RELAY_API = 'https://api.github.com/repos/TragedyStage1231/Ricardo/contents/relay.json';
+
+function netB64Json(b64) {
+  const bin = atob(String(b64).replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
 
 // 页面打开时自动去仓库取「当前服务器地址」，这样分享出去的链接永远不用改
 async function netDiscover() {
   const el = document.getElementById('netSrv');
   if (!el || el.value.trim()) return false;
-  const tries = ['./relay.json', '../relay.json', RELAY_RAW + '?t=' + Date.now()];
+  const stamp = '?t=' + Date.now();
+  const tries = [
+    './relay.json' + stamp,
+    '../relay.json' + stamp,
+    RELAY_API + stamp,          // GitHub API：秒级更新（支持跨域）
+    RELAY_RAW + stamp           // Pages 兜底
+  ];
   for (const u of tries) {
     try {
       const r = await fetch(u, { cache: 'no-store' });
       if (!r.ok) continue;
-      const j = await r.json();
+      let j = await r.json();
+      if (j && typeof j.content === 'string') j = netB64Json(j.content);   // API 返回的是 base64
       if (j && typeof j.ws === 'string' && /^wss?:\/\//.test(j.ws)) {
         el.value = j.ws;
         netRefreshTarget();
