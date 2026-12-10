@@ -212,11 +212,60 @@
   @keyframes phaseFade{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(.9)}}
   .win-banner{position:fixed;inset:0;display:flex;flex-direction:column;gap:24px;align-items:center;justify-content:center;background:rgba(10,14,23,.85);z-index:500}
   .win-banner h2{font-size:52px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f472b6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+  /* ---------- 联机大厅 ---------- */
+  #lobby{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;
+    padding:max(16px,env(safe-area-inset-top)) 16px;background:radial-gradient(circle at 50% 35%,#131a2b,#070a12 70%);overflow-y:auto}
+  #lobby[hidden]{display:none}
+  .lb{width:min(460px,100%);background:rgba(18,24,38,.9);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .lb h1{font-size:26px;text-align:center;letter-spacing:2px;background:linear-gradient(90deg,#8b5cf6,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lb-sub{text-align:center;font-size:10px;letter-spacing:3px;color:#5b6780;margin:4px 0 16px}
+  .lb input{width:100%;font-family:inherit;font-size:14px;color:#e8eefc;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;outline:none;margin-bottom:8px}
+  .lb input:focus{border-color:rgba(139,92,246,.7);background:rgba(139,92,246,.1)}
+  .lb-btn{width:100%;font-family:inherit;font-size:14px;font-weight:700;color:#e8eefc;cursor:pointer;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:12px;margin-bottom:8px;transition:.15s}
+  .lb-btn:active{transform:scale(.985)}
+  .lb-btn:hover{background:rgba(139,92,246,.18);border-color:rgba(139,92,246,.5)}
+  .lb-btn.solo{background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(139,92,246,.08));border-color:rgba(139,92,246,.45)}
+  .lb-btn.warm{background:linear-gradient(135deg,rgba(236,72,153,.22),rgba(236,72,153,.06));border-color:rgba(236,72,153,.45)}
+  .lb-row{display:grid;grid-template-columns:1fr 84px 68px;gap:6px;align-items:start}
+  .lb-row .lb-btn{margin-bottom:8px;font-size:13px;padding:11px 4px}
+  .lb-row input{margin-bottom:8px;text-align:center;letter-spacing:3px;font-weight:700}
+  #waitBox{text-align:center;font-size:13px;color:#a9b6cc;background:rgba(139,92,246,.12);border:1px dashed rgba(139,92,246,.45);
+    border-radius:10px;padding:9px;margin-bottom:8px}
+  #waitBox b{color:#c4b5fd;letter-spacing:3px;font-size:16px}
+  .lb-tip{font-size:11px;line-height:1.7;color:#66748c;text-align:center;margin:6px 0 0}
+  .lb-tip.bad{color:#f87171}
+  .lb details{margin-top:12px}
+  .lb summary{font-size:11px;color:#5b6780;cursor:pointer;outline:none}
+  .lb details input{margin-top:8px;font-size:11px;margin-bottom:0}
+  .net-banner{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:1200;
+    background:rgba(20,26,40,.96);border:1px solid rgba(139,92,246,.5);color:#ddd6fe;
+    padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;animation:bannerFade 2.6s ease-out forwards}
+
 </style>
 </head>
 <body>
 
-<div id="setup">
+<div id="lobby">
+  <div class="lb">
+    <h1>Cards</h1>
+    <p class="lb-sub">CONFRONTATION · OF · FRIENDS</p>
+    <input id="netName" maxlength="12" placeholder="昵称" autocomplete="off">
+    <button id="btnSolo" class="lb-btn solo">单机同屏 / 人机对战</button>
+    <div class="lb-row">
+      <button id="btnCreate" class="lb-btn warm">创建房间</button>
+      <input id="netCode" inputmode="numeric" maxlength="4" placeholder="房号" autocomplete="off">
+      <button id="btnJoin" class="lb-btn">加入</button>
+    </div>
+    <div id="waitBox" hidden>房号 <b id="waitCode">----</b> · 等待对手</div>
+    <p id="lobbyTip" class="lb-tip">远程联机：一人「创建房间」拿 4 位房号，另一人填房号「加入」。<br>单机/人机对战不需要服务端。</p>
+    <details><summary>服务器地址（默认自动）</summary><input id="netSrv" placeholder="自动" autocomplete="off" spellcheck="false"></details>
+  </div>
+</div>
+
+<div id="setup" hidden>
   <h1>Cards</h1>
   <p class="sub">CONFRONTATION · OF · FRIENDS</p>
   <div class="opt">
@@ -352,6 +401,309 @@ clickAudio.volume = 0.4;
 function playClick(rate = 1) { try { clickAudio.currentTime = 0; clickAudio.playbackRate = rate; clickAudio.play().catch(() => {}); } catch (e) {} }
 
 const state = { mode: "human", players: [], current: 0, over: false, logs: [], busy: false, _busyTimer: null, turnCount: 0, counterWindow: null, phase: "idle" };
+
+/* ============================================================
+ * 联机层（在 game3.html 的原引擎之上，不改动原有规则）
+ * 模型：回合所有者权威 —— 谁在行动谁的状态为准，每步同步给对面
+ * ============================================================ */
+const NET = {
+  on: false, ws: null, open: false, seat: 0, code: '',
+  myName: '', oppName: '', seq: 0, applying: false,
+  sendTimer: null, quietUntil: 0, asked: null,
+};
+
+function netMayAct() {
+  if (!NET.on) return true;
+  if (NET.applying) return false;
+  return !state.over && state.current === NET.seat;
+}
+
+function netSnapshot() {
+  const s = {
+    current: state.current, over: !!state.over, turnCount: state.turnCount,
+    phase: state.phase, logs: state.logs.slice(-40), winner: state.winner || -1,
+    players: state.players,
+  };
+  return JSON.parse(JSON.stringify(s));
+}
+
+function netPush(force) {
+  if (!NET.on || !NET.open || NET.applying) return;
+  if (!force && state.current !== NET.seat) return;
+  clearTimeout(NET.sendTimer);
+  const fire = () => {
+    NET.sendTimer = null;
+    if (!NET.on || !NET.open) return;
+    if (!force && state.current !== NET.seat) return;
+    if (!force && performance.now() < NET.quietUntil) return;
+    NET.seq++;
+    netSend({ t: 'state', seq: NET.seq, s: netSnapshot() });
+  };
+  if (force) fire(); else NET.sendTimer = setTimeout(fire, 80);
+}
+
+function netApply(s) {
+  NET.applying = true;
+  NET.quietUntil = performance.now() + 250;
+  clearTimeout(state._busyTimer); state._busyTimer = null;
+  if (!(state.counterWindow && state.counterWindow.remote)) {
+    if (state.counterWindow && !state.counterWindow.remoteWait) clearTimeout(state.counterWindow.timer);
+    state.counterWindow = null;
+  }
+  try { hideTooltip(); closeModal(); } catch (_) {}
+  state.players = s.players;
+  state.current = s.current;
+  state.over = !!s.over;
+  state.turnCount = s.turnCount;
+  state.phase = s.phase;
+  state.logs = s.logs;
+  state.winner = s.winner;
+  state.busy = false;
+  try { render(); } catch (e) { console.error(e); }
+  if (s.over && s.winner >= 0 && state.players[s.winner]) {
+    netBanner(state.players[s.winner].name + ' 获胜');
+  }
+  NET.applying = false;
+}
+
+function netSend(obj) {
+  if (!NET.ws || NET.ws.readyState !== 1) return;
+  try { NET.ws.send(JSON.stringify(obj)); } catch (_) {}
+}
+
+/* ---------------- 反制窗口跨端 ---------------- */
+function netAskCounter(attackerIdx, cardObj, execFn, counterCount, respPlayer, winfo, zinfo) {
+  state.counterWindow = {
+    active: true, attackerIdx: attackerIdx, cardObj: cardObj, execFn: execFn,
+    counterCount: counterCount, responsePlayer: respPlayer,
+    hasEnergy: winfo.hasEnergy, hasWuxie: winfo.has, canZhaobi: zinfo.canUse,
+    timer: null, remoteWait: true,
+  };
+  state.busy = true;
+  log('⚡ 等待对手决定是否反制…');
+  counterBar('⚡ 等待对手反制 ' + (COUNTER_WINDOW_MS / 1000) + 's');
+  try { render(); } catch (e) {}
+  netSend({
+    t: 'counterAsk', attackerIdx: attackerIdx, cardKey: cardObj ? cardObj.key : '',
+    counterCount: counterCount, resp: respPlayer, ms: COUNTER_WINDOW_MS,
+    has: !!winfo.has, hasEnergy: !!winfo.hasEnergy, canZhaobi: !!zinfo.canUse,
+  });
+  state.counterWindow.timer = setTimeout(function () {
+    if (state.counterWindow && state.counterWindow.active) {
+      log('⚡ 对手没有回应，视为放弃反制');
+      resolveCounter(execFn, counterCount);
+      netPush(true);
+    }
+  }, COUNTER_WINDOW_MS + 700);
+}
+
+function netShowCounter(msg) {
+  NET.asked = msg;
+  const fake = {
+    active: true, attackerIdx: msg.attackerIdx, cardObj: { key: msg.cardKey },
+    counterCount: msg.counterCount, responsePlayer: NET.seat,
+    hasWuxie: msg.has, hasEnergy: msg.hasEnergy, canZhaobi: msg.canZhaobi,
+    timer: null, remote: true,
+  };
+  state.counterWindow = fake;
+  state.busy = false;
+  counterBar('⚡ 反制窗口 ' + (msg.ms / 1000) + 's');
+  try { render(); } catch (e) {}
+  fake.timer = setTimeout(function () {
+    if (state.counterWindow === fake) { state.counterWindow = null; try { render(); } catch (e) {} }
+  }, msg.ms + 600);
+}
+
+/* ---------------- 连接 / 房间 ---------------- */
+function netDefaultUrl() {
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  }
+  return 'ws://127.0.0.1:8081/ws';
+}
+
+function netUrl() {
+  const el = document.getElementById('netSrv');
+  const v = el && el.value ? el.value.trim() : '';
+  return v || netDefaultUrl();
+}
+
+function netTip(text, bad) {
+  const el = document.getElementById('lobbyTip');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('bad', !!bad);
+}
+
+function netConnect() {
+  return new Promise(function (resolve, reject) {
+    let ws;
+    try { ws = new WebSocket(netUrl()); } catch (e) { reject(new Error('地址无效')); return; }
+    NET.ws = ws;
+    let settled = false;
+    const timer = setTimeout(function () {
+      if (!settled) { settled = true; try { ws.close(); } catch (_) {} reject(new Error('连接超时')); }
+    }, 7000);
+    ws.onopen = function () {
+      if (settled) return;
+      settled = true; clearTimeout(timer); NET.open = true;
+      netSend({ t: 'hello', name: NET.myName });
+      resolve();
+    };
+    ws.onerror = function () {
+      if (!settled) { settled = true; clearTimeout(timer); reject(new Error('连不上服务器')); }
+    };
+    ws.onmessage = function (e) {
+      let msg; try { msg = JSON.parse(e.data); } catch (_) { return; }
+      netHandle(msg);
+    };
+    ws.onclose = function () {
+      NET.open = false;
+      if (NET.on) { NET.on = false; netTip('与服务器断开连接', true); netBanner('连接已断开'); }
+    };
+  });
+}
+
+function netBanner(text) {
+  try {
+    const b = document.createElement('div');
+    b.className = 'net-banner';
+    b.textContent = text;
+    document.body.appendChild(b);
+    setTimeout(function () { b.remove(); }, 2600);
+  } catch (_) {}
+}
+
+function netHandle(msg) {
+  switch (msg.t) {
+    case 'welcome': break;
+    case 'room':
+      NET.code = msg.code; NET.seat = msg.side; NET.on = true;
+      NET.oppName = (msg.names && msg.names[1 - msg.side]) || '';
+      document.getElementById('waitCode').textContent = msg.code;
+      document.getElementById('waitBox').hidden = msg.side !== 0;
+      netTip(msg.side === 0 ? '房号已生成，把房号发给对手' : '已加入房间，等待房主开始…');
+      break;
+    case 'peer-join':
+      NET.oppName = msg.name || '对手';
+      netTip((msg.name || '对手') + ' 已加入，点「开始对战」开局', false);
+      break;
+    case 'start':
+      netGuestStart(msg);
+      break;
+    case 'state':
+      if (!NET.on) return;
+      // 自己回合时忽略对面的旧状态，防止回滚
+      if (!state.over && state.current === NET.seat) return;
+      netApply(msg.s);
+      break;
+    case 'counterAsk':
+      if (!NET.on) return;
+      netShowCounter(msg);
+      break;
+    case 'counterUse':
+      if (!NET.on) return;
+      if (state.counterWindow && state.counterWindow.remoteWait) {
+        clearTimeout(state.counterWindow.timer);
+        doCounterFromWindow(msg.type === 'zhaobi' ? 'zhaobi' : 'wuxie');
+        netPush(true);
+      }
+      break;
+    case 'counterSkip':
+      if (!NET.on) return;
+      if (state.counterWindow && state.counterWindow.remoteWait) {
+        clearTimeout(state.counterWindow.timer);
+        resolveCounter(state.counterWindow.execFn, state.counterWindow.counterCount);
+        netPush(true);
+      }
+      break;
+    case 'peer-left':
+      netBanner((msg.name || '对手') + ' 离开了房间');
+      NET.on = false;
+      setTimeout(function () { location.reload(); }, 1500);
+      break;
+    case 'left':
+      netBanner('房间已关闭');
+      NET.on = false;
+      break;
+    case 'error':
+      netTip(msg.msg || '出错了', true);
+      break;
+  }
+}
+
+function netGuestStart(msg) {
+  NET.on = true; NET.seat = 1;
+  NET.myName = (msg.names && msg.names[1]) || NET.myName || '玩家 2';
+  NET.oppName = (msg.names && msg.names[0]) || '对手';
+  document.getElementById('lobby').hidden = true;
+  setup.p0 = msg.roles[0]; setup.p1 = msg.roles[1];
+  setup.mode = 'human';
+  setup.names = [NET.oppName, NET.myName];
+  startGame();
+  netBanner('对局开始 · 等待房主出牌');
+}
+
+function netHostStart() {
+  if (!NET.on || NET.seat !== 0) { startGame(); return; }
+  setup.names = [NET.myName || '房主', NET.oppName || '对手'];
+  netSend({ t: 'start', roles: [setup.p0, setup.p1], names: setup.names });
+  startGame();
+}
+
+/* ---------------- 大厅交互 ---------------- */
+function netInitLobby() {
+  const lobby = document.getElementById('lobby');
+  if (!lobby) return;
+  const nameEl = document.getElementById('netName');
+  const srvEl = document.getElementById('netSrv');
+  const codeEl = document.getElementById('netCode');
+  try {
+    nameEl.value = localStorage.getItem('magnet.cards.name') || '';
+    srvEl.value = localStorage.getItem('magnet.cards.srv') || '';
+  } catch (_) {}
+  srvEl.placeholder = netDefaultUrl();
+
+  function savePrefs() {
+    NET.myName = (nameEl.value || '').trim().slice(0, 12) || ('玩家' + (100 + Math.floor(Math.random() * 900)));
+    try {
+      localStorage.setItem('magnet.cards.name', NET.myName);
+      localStorage.setItem('magnet.cards.srv', srvEl.value || '');
+    } catch (_) {}
+  }
+
+  document.getElementById('btnSolo').addEventListener('click', function () {
+    savePrefs();
+    lobby.hidden = true;
+    document.getElementById('setup').hidden = false;
+  });
+
+  async function connectThen(fn) {
+    savePrefs();
+    if (NET.open && NET.ws && NET.ws.readyState === 1) { fn(); return; }
+    netTip('正在连接服务器…');
+    try { await netConnect(); netTip('已连接'); fn(); }
+    catch (e) { netTip('连不上 ' + netUrl() + '：' + e.message, true); }
+  }
+
+  document.getElementById('btnCreate').addEventListener('click', function () {
+    connectThen(function () { netSend({ t: 'create' }); document.getElementById('waitBox').hidden = false; });
+  });
+
+  document.getElementById('btnJoin').addEventListener('click', function () {
+    const code = (codeEl.value || '').replace(/\D/g, '');
+    if (code.length !== 4) { netTip('请输入 4 位房号', true); return; }
+    connectThen(function () { netSend({ t: 'join', code: code }); });
+  });
+
+  codeEl.addEventListener('input', function () {
+    codeEl.value = codeEl.value.replace(/\D/g, '').slice(0, 4);
+  });
+  codeEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('btnJoin').click(); });
+
+  // 进入双人同屏前的模式选择仍然可用；联机时大厅会把 setup 直接打开
+}
+
 const setup = { mode: "human", p0: "zhangxiang", p1: "yangkaidong" };
 
 function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -689,6 +1041,16 @@ function openCounterWindow(attackerIdx, cardObj, execFn, counterCount) {
     return;
   }
 
+  // 联机：响应方在对面设备上
+  if (NET.on && respPlayer !== NET.seat) {
+    if (!winfo.has && !zinfo.canUse) {
+      setTimeout(() => resolveCounter(execFn, counterCount), 100);
+      return;
+    }
+    netAskCounter(attackerIdx, cardObj, execFn, counterCount, respPlayer, winfo, zinfo);
+    return;
+  }
+
   // 玩家响应：无可用手段
   if (!winfo.has && !zinfo.canUse) {
     setTimeout(() => resolveCounter(execFn, counterCount), 100);
@@ -743,6 +1105,13 @@ function resolveCounter(execFn, counterCount) {
 function doCounterFromWindow(type = "wuxie") {
   const cw = state.counterWindow;
   if (!cw || !cw.active) return;
+  if (cw.remote) {
+    clearTimeout(cw.timer);
+    state.counterWindow = null;
+    try { render(); } catch (e) {}
+    netSend({ t: 'counterUse', type: type });
+    return;
+  }
 
   const respPlayer = cw.responsePlayer;
   const resp = state.players[respPlayer];
@@ -946,9 +1315,11 @@ function startTurn(i) {
   render();
   if (p.handOver > 0) promptHandOver(p, () => { render(); maybeAITurn(i); });
   else maybeAITurn(i);
+  if (NET.on) netPush(true);
 }
 
 function endTurn() {
+  if (!netMayAct()) return;
   if (state.over || state.busy) return;
   if (state.mode === "ai" && state.current === 1) return;
   if (state.counterWindow && state.counterWindow.active) return;
@@ -1022,6 +1393,7 @@ function promptDiscard(p, count, onDone) {
 }
 
 function playCard(index) {
+  if (!netMayAct()) return;
   if (state.over || state.busy) return;
   if (state.counterWindow && state.counterWindow.active) return;
   if (state.mode === "ai" && state.current === 1) return;
@@ -1177,6 +1549,7 @@ function checkSkillReady(p) {
 }
 
 function useSkill() {
+  if (!netMayAct()) return;
   if (state.over || state.busy) return;
   if (state.counterWindow && state.counterWindow.active) return;
   if (state.mode === "ai" && state.current === 1) return;
@@ -1321,6 +1694,7 @@ function checkUltReady(p) {
 }
 
 function useUltimate() {
+  if (!netMayAct()) return;
   if (state.over || state.busy) return;
   if (state.counterWindow && state.counterWindow.active) return;
   if (state.mode === "ai" && state.current === 1) return;
@@ -1408,7 +1782,7 @@ function execUltimate(idx, savedRes) {
 }
 
 function endGame(winnerIdx) {
-  state.over = true; state.phase = "idle";
+  state.over = true; state.phase = "idle"; state.winner = winnerIdx;
   const w = state.players[winnerIdx];
   log(`🏆 ${w.name} 获胜！`);
   if (state.counterWindow) { clearTimeout(state.counterWindow.timer); state.counterWindow = null; }
@@ -1416,6 +1790,7 @@ function endGame(winnerIdx) {
   hideTooltip(); closeModal();
   try { render(); } catch (e) { console.error(e); }
   setTimeout(() => {
+    if (NET.on) netPush(true);
     const b = document.createElement("div"); b.className = "win-banner";
     b.innerHTML = `<h2>${w.name} 获胜</h2><button class="btn" style="padding:14px 40px;font-size:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6);border:none">再来一局</button>`;
     onTap(b.querySelector("button"), () => { playClick(); location.reload(); });
@@ -1604,7 +1979,7 @@ function renderSide(i) {
       if (cardObj.sealed) btn.classList.add("sealed-card");
       if (cardObj.stolenCostReduce) btn.classList.add("stolen-card");
 
-      const showFace = isCurrent || revealAll;
+      const showFace = isCurrent || revealAll || (NET.on && i === NET.seat);
       if (!showFace) {
         btn.classList.add("back");
       } else {
@@ -1644,7 +2019,10 @@ function renderLog() { const el = document.getElementById("log"); el.innerHTML =
 function render() {
   if (!state.players.length) return;
   const p = state.players[state.current];
-  document.getElementById("turnLabel").textContent = state.over ? "对战结束" : `回合 · ${p.name} · 能量 ${p.energy}/${MAX_ENERGY}`;
+  const baseLabel = state.over ? "对战结束" : `回合 · ${p.name} · 能量 ${p.energy}/${MAX_ENERGY}`;
+  document.getElementById("turnLabel").textContent = NET.on && !state.over
+    ? baseLabel + (state.current === NET.seat ? " · 你的回合" : " · 等待对方")
+    : baseLabel;
   const phaseLabel = document.getElementById("phaseLabel");
   if (phaseLabel) {
     if (state.phase && state.phase !== "idle") {
@@ -1655,6 +2033,7 @@ function render() {
     }
   }
   renderSide(0); renderSide(1); renderLog();
+  if (NET.on) netPush(false);
 }
 
 function aiPickBestCard(hand) {
@@ -1958,13 +2337,15 @@ function startGame() {
   state._busyTimer = null; state.current = 0; state.turnCount = 0; state.counterWindow = null; state.phase = "idle";
   const keys = Object.keys(ROLES);
   const role1 = setup.mode === "ai" ? keys[Math.floor(Math.random() * keys.length)] : setup.p1;
-  state.players = [createPlayer(setup.p0, "玩家 1"), createPlayer(role1, setup.mode === "ai" ? "电脑" : "玩家 2")];
+  const nm = setup.names || ["玩家 1", "玩家 2"];
+  state.players = [createPlayer(setup.p0, nm[0] || "玩家 1"), createPlayer(role1, setup.mode === "ai" ? "电脑" : (nm[1] || "玩家 2"))];
   draw(state.players[0], INITIAL_HAND); draw(state.players[1], INITIAL_HAND);
   document.getElementById("setup").hidden = true;
   document.getElementById("game").hidden = false;
   log(`对局开始：${state.players[0].name}（${ROLES[setup.p0].name}） VS ${state.players[1].name}（${ROLES[role1].name}）`);
   log(`回合分为 4 阶段：回合开始 → 摸牌 → 出牌 → 弃牌 → 结束`);
   startTurn(0);
+  if (NET.on && NET.seat === 0) netPush(true);
 }
 
 function initSetup() {
@@ -1980,13 +2361,14 @@ function initSetup() {
       wrap.style.pointerEvents = setup.mode === "ai" ? "none" : "";
     });
   });
-  onTap(document.getElementById("startBtn"), () => { playClick(); startGame(); });
+  onTap(document.getElementById("startBtn"), () => { playClick(); netHostStart(); });
 }
 
 onTap(document.getElementById("restartBtn"), () => { playClick(); location.reload(); });
 document.addEventListener("pointerdown", (e) => { if (tooltipEl && !tooltipEl.contains(e.target)) hideTooltip(); });
 
 initSetup();
+netInitLobby();
 </script>
 </body>
 </html>

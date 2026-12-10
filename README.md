@@ -16,9 +16,13 @@ Ricardo/
 │   └── music.mp3              该游戏的背景音乐
 ├── game2/
 │   └── game2.html             Game 2 · 迷境（无外部依赖）
-├── game3/
-│   ├── game3.html             Game 3 · 深渊
-│   └── oneclick.mp3           该游戏的点击音效
+├── game3/                     Game 3 · Cards 卡牌对战（已改造成可联机）
+│   ├── game3.html             页面：大厅 / 单机 / 联机对局
+│   ├── oneclick.mp3           点击音效
+│   ├── server.js              中继服务端：node server.js（端口 8081）
+│   ├── 远程开服.sh            一条命令开公网
+│   ├── test-online.js         联机自测
+│   └── 联机说明.md            同步模型、限制、用法
 └── game4/                     Game 4 · 苍穹（已改造成可联机）
     ├── game4.html             页面：大厅 / 单机同屏 / 联机对局
     ├── physics.js             共用物理规则（浏览器与服务端同一份）
@@ -36,6 +40,17 @@ Ricardo/
 - `index.html` 里四个游戏链接改为 `gameN/gameN.html`（原为 `gameN.html`）。
 - `game1/game1.html` 里「音乐播放失败」的提示文案由 `game.html` 改为 `game1.html`。
 - `game4/` 改造成联机版（见下），其余 HTML 内容未改动；音频引用（`music.mp3`、`oneclick.mp3`、首页各 mp3）保持原样。
+
+## Game 3 联机（Cards）
+
+`game3/` 增加了大厅和中继服务端：
+
+```bash
+cd game3 && node server.js        # 端口 8081
+```
+
+两人开同一地址：一人「创建房间」拿房号，另一人填房号「加入」，房主选好双方角色点「开始对战」。
+远程（不同网络）用 `bash 远程开服.sh`。细节见 `game3/联机说明.md`，注意对手手牌在数据层面对双方可见。
 
 ## Game 4 联机
 
