@@ -757,8 +757,11 @@ function netInitLobby() {
   srvEl.addEventListener('input', netRefreshTarget);
   srvEl.addEventListener('change', netRefreshTarget);
   netRefreshTarget();
-  if (netIsStaticHost()) netTip('静态托管本身跑不了联机服务，正在自动查找房主当前的服务器地址…');
-  netDiscover();
+  if (netIsStaticHost()) {
+    // 静态托管（github.io / 直接双击打开）本地不可能有服务端，才去仓库里找当前地址
+    netTip('静态托管本身跑不了联机服务，正在自动查找房主当前的服务器地址…');
+    netDiscover();
+  }
 
   function savePrefs() {
     NET.myName = (nameEl.value || '').trim().slice(0, 12) || ('玩家' + (100 + Math.floor(Math.random() * 900)));
