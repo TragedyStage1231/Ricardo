@@ -160,11 +160,21 @@ async function main() {
     H.game.netSend({ t: 'create' });
     ok('拿到房号', await waitUntil(() => /^\d{4}$/.test(H.game.NET.code || '')), H.game.NET.code);
 
+    // 房主建完房：要有「选角色 → 开始对战」的入口，且对手没进房时不能开局
+    ok('等待区出现「选角色 → 开始对战」', H.elFor('waitBox').hidden === false && H.elFor('btnGotoSetup').hidden === false);
+    H.game.setup.p0 = 'zhangxiang'; H.game.setup.p1 = 'yangkaidong'; H.game.setup.mode = 'human';
+    H.game.netHostStart();
+    await sleep(300);
+    ok('对手没进房时拒绝开局', H.game.state.players.length === 0, 'players=' + H.game.state.players.length);
+
     G.game.NET.myName = '客机';
     await G.game.netConnect();
     G.game.netSend({ t: 'join', code: H.game.NET.code });
     ok('客机加入成功', await waitUntil(() => G.game.NET.seat === 1 && G.game.NET.code === H.game.NET.code, 5000));
     ok('房主收到对手加入', await waitUntil(() => H.game.NET.oppName === '客机', 5000), H.game.NET.oppName);
+    ok('房主等待区提示可以开始了', await waitUntil(() => /对手已加入/.test(H.elFor('waitState').textContent), 3000),
+      H.elFor('waitState').textContent);
+    ok('客机没有「选角色」入口', G.elFor('btnGotoSetup').hidden === true);
 
     console.log('\n[3] 开局同步');
     H.game.setup.p0 = 'zhangxiang';

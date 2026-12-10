@@ -235,6 +235,10 @@
   #waitBox{text-align:center;font-size:13px;color:#a9b6cc;background:rgba(139,92,246,.12);border:1px dashed rgba(139,92,246,.45);
     border-radius:10px;padding:9px;margin-bottom:8px}
   #waitBox b{color:#c4b5fd;letter-spacing:3px;font-size:16px}
+  .lb-row2{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}
+  .lb-row2 .lb-btn{margin:0;font-size:12px;padding:9px 8px}
+  #btnGotoSetup.pulse{animation:gotoPulse 1.4s ease-in-out infinite}
+  @keyframes gotoPulse{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.5)}50%{box-shadow:0 0 0 8px rgba(139,92,246,0)}}
   .lb-target{font-size:11px;color:#7f8ea6;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
     border-radius:8px;padding:7px 9px;margin:2px 0 6px;word-break:break-all;text-align:center}
   .lb-target b{color:#a9bce0;font-weight:600}
@@ -263,7 +267,13 @@
       <input id="netCode" inputmode="numeric" maxlength="4" placeholder="房号" autocomplete="off">
       <button id="btnJoin" class="lb-btn">加入</button>
     </div>
-    <div id="waitBox" hidden>房号 <b id="waitCode">----</b> · 等待对手</div>
+    <div id="waitBox" hidden>
+      <div>房号 <b id="waitCode">----</b> · <span id="waitState">等待对手加入</span></div>
+      <div class="lb-row2">
+        <button id="btnGotoSetup" class="lb-btn solo">选角色 → 开始对战</button>
+        <button id="btnLeaveRoom" class="lb-btn">退出房间</button>
+      </div>
+    </div>
     <div id="netTarget" class="lb-target">将连接：—</div>
     <p id="lobbyTip" class="lb-tip">远程联机：一人「创建房间」拿 4 位房号，另一人填房号「加入」。<br>单机/人机对战不需要服务端。</p>
     <details><summary>服务器地址（默认自动）</summary><input id="netSrv" placeholder="自动" autocomplete="off" spellcheck="false"></details>
@@ -621,12 +631,21 @@ function netHandle(msg) {
       NET.code = msg.code; NET.seat = msg.side; NET.on = true;
       NET.oppName = (msg.names && msg.names[1 - msg.side]) || '';
       document.getElementById('waitCode').textContent = msg.code;
-      document.getElementById('waitBox').hidden = msg.side !== 0;
-      netTip(msg.side === 0 ? '房号已生成，把房号发给对手' : '已加入房间，等待房主开始…');
+      document.getElementById('waitBox').hidden = false;
+      // 客机只等房主开局，不给「选角色」入口
+      document.getElementById('btnGotoSetup').hidden = msg.side !== 0;
+      document.getElementById('waitState').textContent = msg.side === 0 ? '等待对手加入' : '等待房主开始';
+      netTip(msg.side === 0
+        ? '房号已生成。把房号发给对手，或先点「选角色 → 开始对战」挑角色。'
+        : '已加入房间，等房主点开始…');
       break;
     case 'peer-join':
       NET.oppName = msg.name || '对手';
-      netTip((msg.name || '对手') + ' 已加入，点「开始对战」开局', false);
+      const st = document.getElementById('waitState');
+      if (st) st.textContent = '对手已加入，可以开始了';
+      const gb = document.getElementById('btnGotoSetup');
+      if (gb && !gb.hidden) gb.classList.add('pulse');
+      netTip((msg.name || '对手') + ' 已加入 → 点「选角色 → 开始对战」', false);
       break;
     case 'start':
       netGuestStart(msg);
@@ -686,6 +705,10 @@ function netGuestStart(msg) {
 
 function netHostStart() {
   if (!NET.on || NET.seat !== 0) { startGame(); return; }
+  if (!NET.oppName) {
+    netTip('对手还没进房：等对方输入房号加入后再开始（否则对面收不到开局）', true);
+    return;
+  }
   setup.names = [NET.myName || '房主', NET.oppName || '对手'];
   netSend({ t: 'start', roles: [setup.p0, setup.p1], names: setup.names });
   startGame();
@@ -723,8 +746,31 @@ function netInitLobby() {
 
   document.getElementById('btnSolo').addEventListener('click', function () {
     savePrefs();
+    if (NET.on) {   // 单机就真单机：先退房，避免误把开局发给对面
+      netSend({ t: 'leave' });
+      try { if (NET.ws) { NET.ws.onclose = null; NET.ws.close(); } } catch (_) {}
+      NET.on = false; NET.open = false; NET.code = ''; NET.oppName = '';
+      document.getElementById('waitBox').hidden = true;
+    }
     lobby.hidden = true;
     document.getElementById('setup').hidden = false;
+  });
+
+  document.getElementById('btnGotoSetup').addEventListener('click', function () {
+    if (!NET.on) { netTip('还没有房间，先点「创建房间」', true); return; }
+    savePrefs();
+    lobby.hidden = true;
+    document.getElementById('setup').hidden = false;
+    if (!NET.oppName) netTip('先选双方角色；对手进来后点「开始对战」', false);
+  });
+
+  document.getElementById('btnLeaveRoom').addEventListener('click', function () {
+    netSend({ t: 'leave' });
+    try { if (NET.ws) { NET.ws.onclose = null; NET.ws.close(); } } catch (_) {}
+    NET.on = false; NET.open = false; NET.code = ''; NET.oppName = '';
+    document.getElementById('waitBox').hidden = true;
+    document.getElementById('waitState').textContent = '等待对手加入';
+    netTip('已退出房间');
   });
 
   async function connectThen(fn) {
