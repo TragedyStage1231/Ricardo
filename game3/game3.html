@@ -235,6 +235,10 @@
   #waitBox{text-align:center;font-size:13px;color:#a9b6cc;background:rgba(139,92,246,.12);border:1px dashed rgba(139,92,246,.45);
     border-radius:10px;padding:9px;margin-bottom:8px}
   #waitBox b{color:#c4b5fd;letter-spacing:3px;font-size:16px}
+  .lb-target{font-size:11px;color:#7f8ea6;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    border-radius:8px;padding:7px 9px;margin:2px 0 6px;word-break:break-all;text-align:center}
+  .lb-target b{color:#a9bce0;font-weight:600}
+  .lb-target.bad{border-color:rgba(248,113,113,.5);color:#fca5a5}
   .lb-tip{font-size:11px;line-height:1.7;color:#66748c;text-align:center;margin:6px 0 0}
   .lb-tip.bad{color:#f87171}
   .lb details{margin-top:12px}
@@ -260,6 +264,7 @@
       <button id="btnJoin" class="lb-btn">加入</button>
     </div>
     <div id="waitBox" hidden>房号 <b id="waitCode">----</b> · 等待对手</div>
+    <div id="netTarget" class="lb-target">将连接：—</div>
     <p id="lobbyTip" class="lb-tip">远程联机：一人「创建房间」拿 4 位房号，另一人填房号「加入」。<br>单机/人机对战不需要服务端。</p>
     <details><summary>服务器地址（默认自动）</summary><input id="netSrv" placeholder="自动" autocomplete="off" spellcheck="false"></details>
   </div>
@@ -515,7 +520,20 @@ function netShowCounter(msg) {
 }
 
 /* ---------------- 连接 / 房间 ---------------- */
+function netIsStaticHost() {
+  const h = location.host || '';
+  return /\.github\.io$/.test(h) || /\.githubusercontent\.com$/.test(h) || /\.pages\.dev$/.test(h);
+}
+
 function netDefaultUrl() {
+  if (netIsStaticHost()) return '';   // 静态托管跑不了服务端，必须手填
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  }
+  return 'ws://127.0.0.1:8081/ws';
+}
+
+function netLocalUrl() {
   if (location.protocol === 'http:' || location.protocol === 'https:') {
     return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   }
@@ -526,6 +544,28 @@ function netUrl() {
   const el = document.getElementById('netSrv');
   const v = el && el.value ? el.value.trim() : '';
   return v || netDefaultUrl();
+}
+
+function netRefreshTarget() {
+  const box = document.getElementById('netTarget');
+  if (!box) return;
+  const el = document.getElementById('netSrv');
+  const url = (el && el.value ? el.value.trim() : '') || netDefaultUrl();
+  let bad = false, msg;
+  if (!url) {
+    msg = '还没填服务器地址 — 静态托管（github.io）跑不了联机服务，要填自己的服务器，例如 wss://xxx.trycloudflare.com/ws';
+    bad = true;
+  } else if (location.protocol === 'https:' && /^ws:\/\//i.test(url)) {
+    msg = '页面是 https，浏览器会拦掉明文 ws:// — 请把地址改成 wss://';
+    bad = true;
+  } else if (!/^wss?:\/\//i.test(url)) {
+    msg = '地址要以 ws:// 或 wss:// 开头';
+    bad = true;
+  } else {
+    msg = '将连接：' + url;
+  }
+  box.textContent = msg;
+  box.classList.toggle('bad', bad);
 }
 
 function netTip(text, bad) {
@@ -663,6 +703,15 @@ function netInitLobby() {
     srvEl.value = localStorage.getItem('magnet.cards.srv') || '';
   } catch (_) {}
   srvEl.placeholder = netDefaultUrl();
+  try {
+    const q = new URLSearchParams(location.search || '');
+    if (q.get('srv')) srvEl.value = q.get('srv');
+    if (q.get('code')) codeEl.value = String(q.get('code')).replace(/\D/g, '').slice(0, 4);
+  } catch (_) {}
+  srvEl.addEventListener('input', netRefreshTarget);
+  srvEl.addEventListener('change', netRefreshTarget);
+  netRefreshTarget();
+  if (netIsStaticHost()) netTip('这是 GitHub Pages 静态托管，只能单机玩；联机请打开开服脚本打印的地址。', true);
 
   function savePrefs() {
     NET.myName = (nameEl.value || '').trim().slice(0, 12) || ('玩家' + (100 + Math.floor(Math.random() * 900)));
@@ -681,9 +730,17 @@ function netInitLobby() {
   async function connectThen(fn) {
     savePrefs();
     if (NET.open && NET.ws && NET.ws.readyState === 1) { fn(); return; }
-    netTip('正在连接服务器…');
-    try { await netConnect(); netTip('已连接'); fn(); }
-    catch (e) { netTip('连不上 ' + netUrl() + '：' + e.message, true); }
+    const target = netUrl();
+    if (!target) { netTip('请先填服务器地址（wss://…/ws）', true); netRefreshTarget(); return; }
+    if (location.protocol === 'https:' && /^ws:\/\//i.test(target)) {
+      netTip('页面是 https，浏览器会拦明文 ws://，请改成 wss://', true); return;
+    }
+    netTip('正在连接 ' + target + ' …');
+    try { await netConnect(); netTip('已连接：' + target); fn(); }
+    catch (e) {
+      netTip('连不上 ' + target + '（' + e.message + '）。检查：服务端有没有在跑？地址对不对？公网地址每次重启都会变。', true);
+      netRefreshTarget();
+    }
   }
 
   document.getElementById('btnCreate').addEventListener('click', function () {

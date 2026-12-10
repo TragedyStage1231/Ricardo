@@ -80,6 +80,7 @@ function buildCtx(htmlIds) {
   const sandbox = {
     console, Math, JSON, Date, Number, String, Array, Object, Boolean, Error, Promise, RegExp,
     isFinite, isNaN, parseInt, parseFloat, decodeURIComponent, encodeURIComponent,
+    URLSearchParams, URL, TextEncoder, TextDecoder,
     setTimeout, clearTimeout, setInterval, clearInterval,
     performance: { now: () => Date.now() },
     location: { protocol: 'http:', host: `127.0.0.1:${PORT}`, href: `http://127.0.0.1:${PORT}/game3.html`, reload() {} },
@@ -142,6 +143,15 @@ async function main() {
     ok('客机脚本执行无异常', !!G.game.state && !!G.game.setup);
     ok('脚本用到的 id 都在页面里', H.missing.length === 0 && G.missing.length === 0,
       [...new Set([...H.missing, ...G.missing])].join(',') || '无缺失');
+
+    console.log('\n[1b] 服务器地址解析');
+    const S = loadGame(html, htmlIds);
+    S.sandbox.location.search = '?srv=' + encodeURIComponent(`ws://127.0.0.1:${PORT}/ws`) + '&code=4321';
+    // 重新跑一次大厅初始化，模拟带参数打开
+    vm.runInContext('netInitLobby();', S.sandbox);
+    ok('?srv= 会填进服务器地址框', S.elFor('netSrv').value === `ws://127.0.0.1:${PORT}/ws`, S.elFor('netSrv').value);
+    ok('?code= 会填进房号框', S.elFor('netCode').value === '4321', S.elFor('netCode').value);
+    ok('显示将要连接的地址', /将连接/.test(S.elFor('netTarget').textContent), S.elFor('netTarget').textContent);
 
     console.log('\n[2] 建房 / 加入');
     H.game.NET.myName = '房主';
