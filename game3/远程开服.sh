@@ -13,6 +13,8 @@ PROTO="${PROTO:-http2}"          # 这个网络下 QUIC 常被墙，用 http2 �
 DIR="$(cd "$(dirname "$0")" && pwd)"
 CF="${CLOUDFLARED:-$HOME/.local/bin/cloudflared}"
 CFLOG="/tmp/ricardo-tunnel.log"
+REPO="$(cd "$DIR/.." && pwd)"
+PERMANENT="https://tragedystage1231.github.io/Ricardo/game3/game3.html"
 SRVLOG="/tmp/ricardo-server.log"
 STARTED_SERVER=0
 CFPID=""
@@ -75,6 +77,29 @@ if [ -z "$CF" ] || [ ! -x "$CF" ]; then
   echo "  ✔ 已下载 cloudflared"
 fi
 
+# 把当前公网地址写进仓库的 relay.json，页面会自动读它 → 分享出去的链接永远不变
+publish_relay() {
+  local base="$1"
+  local ws="${base/https:/wss:}/ws"
+  local f="$REPO/relay.json"
+  printf '{"ws":"%s","http":"%s/game3.html","updated":"%s"}\n' "$ws" "$base" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$f"
+  if [ ! -f "$HOME/.ricardo-token" ] || [ ! -d "$REPO/.git" ]; then
+    echo "  （没有 token 或 git 仓库，跳过地址同步）"
+    return 0
+  fi
+  local tok auth
+  tok="$(cat "$HOME/.ricardo-token")"
+  auth="$(python3 -c "import base64,sys;print(base64.b64encode(('x-access-token:'+sys.argv[1]).encode()).decode())" "$tok")" || return 1
+  if ( cd "$REPO" \
+        && git -c user.name=TragedyStage1231 -c user.email=TragedyStage1231@users.noreply.github.com add relay.json \
+        && git -c user.name=TragedyStage1231 -c user.email=TragedyStage1231@users.noreply.github.com commit -qm "relay: 更新联机地址 $(date -u +%H:%MZ)" \
+        && git -c http.extraheader="Authorization: Basic $auth" push -q origin main ); then
+    echo "  ✔ 新地址已同步到仓库（固定链接不用改）"
+  else
+    echo "  ✘ 同步失败，对方可能还连着旧地址"
+  fi
+}
+
 # 3) 隧道 + 自动重连
 while true; do
   : > "$CFLOG"
@@ -100,6 +125,12 @@ while true; do
   echo "  ✔ 公网地址（两人都开这个）"
   echo ""
   echo "      $URL/game3.html"
+  echo ""
+  echo "  固定链接（推荐发给对方，页面会自动找服务器）："
+  echo ""
+  echo "      $PERMANENT"
+  echo ""
+  publish_relay "$URL"
   echo ""
   echo "  玩法：一人「创建房间」拿 4 位房号，另一人填房号「加入」，房主点「开始对战」。"
   echo "  页面会自动连 wss://…/ws，不用手填服务器地址。"

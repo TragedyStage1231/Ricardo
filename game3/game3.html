@@ -578,6 +578,29 @@ function netRefreshTarget() {
   box.classList.toggle('bad', bad);
 }
 
+const RELAY_RAW = 'https://raw.githubusercontent.com/TragedyStage1231/Ricardo/main/relay.json';
+
+// 页面打开时自动去仓库取「当前服务器地址」，这样分享出去的链接永远不用改
+async function netDiscover() {
+  const el = document.getElementById('netSrv');
+  if (!el || el.value.trim()) return false;
+  const tries = ['./relay.json', '../relay.json', RELAY_RAW + '?t=' + Date.now()];
+  for (const u of tries) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && typeof j.ws === 'string' && /^wss?:\/\//.test(j.ws)) {
+        el.value = j.ws;
+        netRefreshTarget();
+        netTip('已自动连上房主的服务器' + (j.updated ? '（' + String(j.updated).replace('T', ' ').replace('Z', '') + ' UTC 更新）' : ''));
+        return true;
+      }
+    } catch (_) {}
+  }
+  return false;
+}
+
 function netTip(text, bad) {
   const el = document.getElementById('lobbyTip');
   if (!el) return;
@@ -734,7 +757,8 @@ function netInitLobby() {
   srvEl.addEventListener('input', netRefreshTarget);
   srvEl.addEventListener('change', netRefreshTarget);
   netRefreshTarget();
-  if (netIsStaticHost()) netTip('这是 GitHub Pages 静态托管，只能单机玩；联机请打开开服脚本打印的地址。', true);
+  if (netIsStaticHost()) netTip('静态托管本身跑不了联机服务，正在自动查找房主当前的服务器地址…');
+  netDiscover();
 
   function savePrefs() {
     NET.myName = (nameEl.value || '').trim().slice(0, 12) || ('玩家' + (100 + Math.floor(Math.random() * 900)));
