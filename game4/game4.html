@@ -71,10 +71,6 @@
   .p1-zone { left: max(14px, env(safe-area-inset-left)); }
   .p2-zone { right: max(14px, env(safe-area-inset-right)); }
 
-  /* 联机时只显示自己那一侧的操作区 */
-  body.online.side0 .p2-zone { display: none; }
-  body.online.side1 .p1-zone { display: none; }
-
   .btn-group {
     display: flex;
     gap: clamp(8px, 1.6vmin, 12px);
@@ -155,199 +151,6 @@
     box-shadow: 0 0 12px rgba(255,150,70,0.45);
   }
 
-  /* ---------- 联机 HUD ---------- */
-  #hud {
-    position: fixed;
-    top: max(8px, env(safe-area-inset-top));
-    left: max(10px, env(safe-area-inset-left));
-    display: none;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    color: #8fa4c6;
-    z-index: 20;
-  }
-  body.online #hud { display: flex; }
-  #hud .chip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(10,16,28,0.85);
-    border: 1px solid rgba(120,160,255,0.18);
-    border-radius: 999px;
-    padding: 5px 11px;
-    backdrop-filter: blur(6px);
-  }
-  #hud .dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: #5ad17a; box-shadow: 0 0 8px #5ad17a;
-  }
-  #hud .dot.bad { background: #ff5f7d; box-shadow: 0 0 8px #ff5f7d; }
-  #hud b { color: #cfe0f8; font-weight: 600; }
-  #hud button {
-    font-family: inherit;
-    font-size: 12px;
-    color: #9fb2cd;
-    background: rgba(10,16,28,0.85);
-    border: 1px solid rgba(120,160,255,0.18);
-    border-radius: 999px;
-    padding: 5px 12px;
-    cursor: pointer;
-  }
-  #hud button:hover { color: #fff; border-color: rgba(120,160,255,0.45); }
-
-  #toast {
-    position: fixed;
-    left: 50%;
-    bottom: 16%;
-    transform: translateX(-50%);
-    background: rgba(12,18,30,0.94);
-    border: 1px solid rgba(255,95,125,0.35);
-    color: #ffd3dc;
-    padding: 9px 16px;
-    border-radius: 12px;
-    font-size: 13px;
-    opacity: 0;
-    transition: opacity .25s;
-    pointer-events: none;
-    z-index: 60;
-    max-width: 80vw;
-    text-align: center;
-  }
-  #toast.show { opacity: 1; }
-
-  /* ---------- 大厅 ---------- */
-  #lobby {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-    background: radial-gradient(circle at 50% 40%, rgba(20,34,58,0.96), rgba(5,7,13,0.98));
-    backdrop-filter: blur(4px);
-    overflow-y: auto;
-  }
-  #lobby[hidden] { display: none; }
-  .panel {
-    width: min(560px, 100%);
-    background: rgba(12,18,30,0.82);
-    border: 1px solid rgba(120,160,255,0.16);
-    border-radius: 20px;
-    padding: 22px 20px;
-    box-shadow: 0 30px 80px rgba(0,0,0,.6);
-  }
-  .panel h1 {
-    font-size: 22px;
-    letter-spacing: .5px;
-    font-weight: 800;
-    background: linear-gradient(90deg, #4da3ff, #ff9646);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-align: center;
-  }
-  .panel .sub {
-    text-align: center;
-    font-size: 12px;
-    color: #6d7f9b;
-    margin: 6px 0 16px;
-    letter-spacing: 2px;
-  }
-  .field { margin-bottom: 12px; }
-  .field label {
-    display: block;
-    font-size: 12px;
-    color: #7f92ae;
-    margin-bottom: 6px;
-  }
-  input[type=text] {
-    width: 100%;
-    font-family: inherit;
-    font-size: 14px;
-    color: #e6eefc;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(120,160,255,0.2);
-    border-radius: 10px;
-    padding: 10px 12px;
-    outline: none;
-  }
-  input[type=text]:focus { border-color: rgba(77,163,255,0.6); background: rgba(77,163,255,0.08); }
-  .btn {
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: #dfe9f8;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(120,160,255,0.22);
-    border-radius: 12px;
-    padding: 12px 14px;
-    cursor: pointer;
-    transition: all .18s;
-    width: 100%;
-  }
-  .btn:hover { background: rgba(77,163,255,0.16); border-color: rgba(77,163,255,0.55); }
-  .btn:active { transform: scale(.985); }
-  .btn.primary {
-    background: linear-gradient(135deg, rgba(77,163,255,.28), rgba(77,163,255,.12));
-    border-color: rgba(77,163,255,.55);
-    color: #cfe6ff;
-  }
-  .btn.warm {
-    background: linear-gradient(135deg, rgba(255,150,70,.24), rgba(255,150,70,.1));
-    border-color: rgba(255,150,70,.5);
-    color: #ffe0c4;
-  }
-  .btn.ghost { background: transparent; color: #7f92ae; }
-  .btn[disabled] { opacity: .45; cursor: default; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .join-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
-  .join-row .btn { width: auto; padding: 12px 18px; }
-  #code {
-    text-align: center;
-    letter-spacing: 6px;
-    font-size: 18px;
-    font-weight: 700;
-  }
-  .tip {
-    font-size: 12px;
-    color: #6d7f9b;
-    line-height: 1.7;
-    margin-top: 12px;
-    text-align: center;
-  }
-  .tip.err { color: #ff8ba0; }
-  details { margin-top: 14px; }
-  summary {
-    font-size: 12px;
-    color: #6d7f9b;
-    cursor: pointer;
-    outline: none;
-  }
-  details input { margin-top: 8px; font-size: 12px; }
-  #waiting { display: none; text-align: center; }
-  #waiting.on { display: block; }
-  #menu.on { display: block; }
-  #menu { display: none; }
-  .code-big {
-    font-size: 40px;
-    font-weight: 800;
-    letter-spacing: 10px;
-    color: #9ed2ff;
-    text-shadow: 0 0 26px rgba(77,163,255,.55);
-    margin: 10px 0 4px;
-  }
-  .spinner {
-    width: 34px; height: 34px;
-    margin: 2px auto 10px;
-    border-radius: 50%;
-    border: 3px solid rgba(120,160,255,.18);
-    border-top-color: #4da3ff;
-    animation: spin 1s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
   /* ---------- 竖屏提示 ---------- */
   #rotate-hint {
     display: none;
@@ -379,29 +182,16 @@
   }
   @media (orientation: portrait) and (max-width: 900px) {
     body.touch #rotate-hint { display: flex; }
-    body.touch.lobby-open #rotate-hint { display: none; }
-  }
-  @media (max-width: 520px) {
-    .panel { padding: 18px 14px; border-radius: 16px; }
-    .panel h1 { font-size: 19px; }
-    .grid2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
-<body class="lobby-open">
+<body>
 <div id="wrap">
   <canvas id="game"></canvas>
 </div>
 <div id="hint">
   <span class="p1"><b>P1 蓝</b>　WASD 移动 · Q 切极性 · E 冲刺</span>
   <span class="p2"><b>P2 橙</b>　方向键 移动 · / 切极性 · . 冲刺</span>
-</div>
-
-<div id="hud">
-  <span class="chip"><span class="dot" id="hud-dot"></span><b id="hud-room">—</b></span>
-  <span class="chip" id="hud-people">—</span>
-  <span class="chip" id="hud-ping">— ms</span>
-  <button id="hud-leave">退出</button>
 </div>
 
 <div id="touch-controls">
@@ -421,51 +211,6 @@
   </div>
 </div>
 
-<div id="toast"></div>
-
-<div id="lobby">
-  <div class="panel">
-    <div id="menu">
-      <h1>磁力推球 · 极性对决</h1>
-      <p class="sub">联机对战 / 单机同屏</p>
-
-      <div class="field">
-        <label for="name">昵称</label>
-        <input id="name" type="text" maxlength="12" placeholder="你的名字" autocomplete="off">
-      </div>
-
-      <button class="btn primary" id="btn-local">单机同屏（一台设备两人）</button>
-
-      <div class="grid2" style="margin-top:10px">
-        <button class="btn warm" id="btn-create">创建房间</button>
-        <div class="join-row" style="margin:0">
-          <input id="code" type="text" inputmode="numeric" maxlength="4" placeholder="房号">
-          <button class="btn" id="btn-join">加入</button>
-        </div>
-      </div>
-
-      <p class="tip" id="tip">房主点「创建房间」拿到 4 位房号，对方在同一页面填房号加入，即可开打。</p>
-
-      <details id="srv-box">
-        <summary>服务器地址（默认连当前页面所在主机）</summary>
-        <input id="srv" type="text" spellcheck="false" autocomplete="off">
-      </details>
-    </div>
-
-    <div id="waiting">
-      <h1>等待对手</h1>
-      <p class="sub">把房号报给朋友</p>
-      <div class="spinner"></div>
-      <div class="code-big" id="wait-code">----</div>
-      <p class="tip" id="wait-tip">对方打开同一网址 →「加入房间」→ 输入房号</p>
-      <div class="grid2" style="margin-top:6px">
-        <button class="btn" id="btn-copy">复制房号</button>
-        <button class="btn ghost" id="btn-cancel">取消</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div id="rotate-hint">
   <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="7" y="2" width="10" height="20" rx="2"/>
@@ -475,30 +220,53 @@
   <p>请旋转设备至横屏<br>以获得最佳游戏体验</p>
 </div>
 
-<script src="physics.js"></script>
 <script>
 (() => {
 'use strict';
 
-const MP = window.MagnetPhysics;
-if (!MP) { document.body.innerHTML = '<p style="padding:24px;font-size:15px">缺少 physics.js，请确认它和 game4.html 在同一目录。</p>'; return; }
-
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const W = MP.W, H = MP.H;
-const GOAL_TOP = MP.GOAL_TOP, GOAL_BOTTOM = MP.GOAL_BOTTOM;
-const CFG = MP.CFG, COL = MP.COL;
+const W = 940, H = 620;
 canvas.width = W; canvas.height = H;
+
+const GOAL_H = 200;
+const GOAL_TOP = (H - GOAL_H) / 2;
+const GOAL_BOTTOM = GOAL_TOP + GOAL_H;
+
+const CFG = {
+  playerR: 19,
+  ballR: 13,
+  playerAccel: 2000,
+  playerDamp: 6.5,
+  dashImpulse: 900,
+  dashCooldown: 1.0,
+  dashDuration: 0.18,
+  ballDamp: 1.8,
+  magnetRange: 165,
+  magnetForce: 1250,
+  playerMass: 7,
+  dashMass: 20,
+  ballMass: 1,
+  hitRestBall: 0.6,
+  hitRestPlayer: 0.5,
+  wallRest: 0.82,
+  scoreToWin: 3,
+};
+
+const COL = {
+  p1: { main: '#4da3ff', light: '#a9d6ff', rgb: '77,163,255' },
+  p2: { main: '#ff9646', light: '#ffd0a3', rgb: '255,150,70' },
+  attract: '110,190,255',
+  repel:   '255,95,125',
+};
 
 const keysDown = new Set();
 const effects = [];
+const inputState = [
+  { x: 0, y: 0 },
+  { x: 0, y: 0 },
+];
 
-/* ---------- 模式：lobby / local / online ---------- */
-let mode = 'lobby';
-let mySide = 0;
-let state = MP.createMatch();
-
-/* ---------- 工具 ---------- */
 function hexA(hex, a) {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -524,6 +292,158 @@ function addShock(x, y, rgb, maxR, life = 0.55) {
   effects.push({ x, y, rgb, maxR, t: 0, life });
 }
 
+function createPlayer(x, y, opts) {
+  return {
+    x, y, vx: 0, vy: 0,
+    r: CFG.playerR,
+    color: opts.color,
+    light: opts.light,
+    rgb: opts.rgb,
+    keys: opts.keys,
+    polar: 1,
+    dashCd: 0,
+    dashTime: 0,
+    mass: CFG.playerMass,
+  };
+}
+
+const state = {
+  players: [
+    createPlayer(150, H / 2, {
+      color: COL.p1.main, light: COL.p1.light, rgb: COL.p1.rgb,
+      keys: { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', polar:'KeyQ', dash:'KeyE' },
+    }),
+    createPlayer(W - 150, H / 2, {
+      color: COL.p2.main, light: COL.p2.light, rgb: COL.p2.rgb,
+      keys: { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', polar:'Slash', dash:'Period' },
+    }),
+  ],
+  ball: { x: W / 2, y: H / 2, vx: 0, vy: 0, r: CFG.ballR },
+  scores: [0, 0],
+  freeze: 0.7,
+  pendingReset: false,
+  message: '',
+  messageColor: '#fff',
+  gameOver: false,
+  winner: -1,
+  time: 0,
+  serveDir: 1,
+};
+
+function collide(a, b, ma, mb, rest) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy);
+  const minD = a.r + b.r;
+  if (dist === 0 || dist >= minD) return;
+  const nx = dx / dist, ny = dy / dist;
+  const invA = 1 / ma, invB = 1 / mb;
+  const invSum = invA + invB;
+  const overlap = minD - dist;
+  a.x -= nx * overlap * (invA / invSum);
+  a.y -= ny * overlap * (invA / invSum);
+  b.x += nx * overlap * (invB / invSum);
+  b.y += ny * overlap * (invB / invSum);
+  const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+  const vn = rvx * nx + rvy * ny;
+  if (vn > 0) return;
+  const j = -(1 + rest) * vn / invSum;
+  a.vx -= j * nx * invA;
+  a.vy -= j * ny * invA;
+  b.vx += j * nx * invB;
+  b.vy += j * ny * invB;
+}
+
+function resetPositions() {
+  const [p1, p2] = state.players;
+  p1.x = 150; p1.y = H / 2; p1.vx = p1.vy = 0;
+  p2.x = W - 150; p2.y = H / 2; p2.vx = p2.vy = 0;
+  p1.polar = p2.polar = 1;
+  p1.dashCd = p2.dashCd = 0;
+  p1.dashTime = p2.dashTime = 0;
+  p1.mass = p2.mass = CFG.playerMass;
+  const b = state.ball;
+  b.x = W / 2; b.y = H / 2;
+  b.vx = state.serveDir * 90;
+  b.vy = (Math.random() - 0.5) * 140;
+  state.freeze = 0.7;
+  updatePolarButtons();
+}
+
+function doScore(who) {
+  state.scores[who]++;
+  addShock(state.ball.x, state.ball.y, who === 0 ? COL.p1.rgb : COL.p2.rgb, 190, 0.7);
+  if (state.scores[who] >= CFG.scoreToWin) {
+    state.gameOver = true;
+    state.winner = who;
+    state.message = '';
+    return;
+  }
+  state.message = who === 0 ? 'P1 得分' : 'P2 得分';
+  state.messageColor = who === 0 ? COL.p1.main : COL.p2.main;
+  state.freeze = 1.25;
+  state.pendingReset = true;
+  state.serveDir = who === 0 ? 1 : -1;
+}
+
+function tryDash(index) {
+  const p = state.players[index];
+  if (p.dashCd > 0 || state.gameOver || state.freeze > 0) return;
+  const mv = getMoveInput(index);
+  let dx = mv.x, dy = mv.y;
+  if (dx === 0 && dy === 0) {
+    const s = Math.hypot(p.vx, p.vy);
+    if (s > 10) { dx = p.vx / s; dy = p.vy / s; }
+    else { dx = index === 0 ? 1 : -1; dy = 0; }
+  }
+  p.vx += dx * CFG.dashImpulse;
+  p.vy += dy * CFG.dashImpulse;
+  p.dashTime = CFG.dashDuration;
+  p.dashCd = CFG.dashCooldown;
+  addShock(p.x, p.y, p.rgb, 78, 0.4);
+}
+
+function togglePolar(index) {
+  if (state.gameOver || state.freeze > 0) return;
+  const p = state.players[index];
+  p.polar *= -1;
+  addShock(p.x, p.y, p.polar === 1 ? COL.attract : COL.repel, 60, 0.35);
+  updatePolarButtons();
+}
+
+function handleAction(code) {
+  if (state.gameOver || state.freeze > 0) return;
+  const idx = state.players.findIndex(p => code === p.keys.polar);
+  if (idx !== -1) { togglePolar(idx); return; }
+  const dashIdx = state.players.findIndex(p => code === p.keys.dash);
+  if (dashIdx !== -1) tryDash(dashIdx);
+}
+
+function restart() {
+  state.scores = [0, 0];
+  state.gameOver = false;
+  state.winner = -1;
+  state.message = '';
+  state.pendingReset = false;
+  state.serveDir = Math.random() < 0.5 ? 1 : -1;
+  effects.length = 0;
+  inputState[0].x = inputState[0].y = 0;
+  inputState[1].x = inputState[1].y = 0;
+  resetPositions();
+}
+
+function getMoveInput(index) {
+  const p = state.players[index];
+  let ix = inputState[index].x;
+  let iy = inputState[index].y;
+  if (keysDown.has(p.keys.up)) iy -= 1;
+  if (keysDown.has(p.keys.down)) iy += 1;
+  if (keysDown.has(p.keys.left)) ix -= 1;
+  if (keysDown.has(p.keys.right)) ix += 1;
+  const l = Math.hypot(ix, iy);
+  if (l > 1) { ix /= l; iy /= l; }
+  return { x: ix, y: iy };
+}
+
 function updateEffects(dt) {
   for (let i = effects.length - 1; i >= 0; i--) {
     effects[i].t += dt;
@@ -531,333 +451,83 @@ function updateEffects(dt) {
   }
 }
 
-/* ---------- 输入 ---------- */
-const joyInput = [{ x: 0, y: 0 }, { x: 0, y: 0 }];
-
-function down(code) { return keysDown.has(code); }
-
-function readMove(side) {
-  let ix = joyInput[side].x, iy = joyInput[side].y;
-  if (mode === 'online') {
-    // 联机时键盘两种布局都认，方便单人用 PC 打
-    if (down('KeyA') || down('ArrowLeft')) ix -= 1;
-    if (down('KeyD') || down('ArrowRight')) ix += 1;
-    if (down('KeyW') || down('ArrowUp')) iy -= 1;
-    if (down('KeyS') || down('ArrowDown')) iy += 1;
-  } else {
-    const k = MP.KEYMAPS[side];
-    if (down(k.left)) ix -= 1;
-    if (down(k.right)) ix += 1;
-    if (down(k.up)) iy -= 1;
-    if (down(k.down)) iy += 1;
-  }
-  const l = Math.hypot(ix, iy);
-  if (l > 1) { ix /= l; iy /= l; }
-  return { x: ix, y: iy };
-}
-
-let myPolar = 1;
-let myDashSeq = 0;
-
-function togglePolarLocal(i, ev) { MP.requestPolar(state, i, ev); }
-function dashLocal(i, ev) { MP.requestDash(state, i, readMove(i), ev); }
-
-/* ---------- 联机 ---------- */
-const net = {
-  ws: null,
-  open: false,
-  snaps: [],
-  delayMs: 80,
-  code: '',
-  side: 0,
-  name: '',
-  opponent: '',
-  rtt: -1,
-  sendAcc: 0,
-  pingAcc: 0,
-  pending: null,      // {kind:'create'} | {kind:'join', code}
-  prev: null,         // 用于检测得分/切换极性/冲刺
-};
-
-const $ = (id) => document.getElementById(id);
-const lobbyEl = $('lobby'), menuEl = $('menu'), waitingEl = $('waiting');
-const tipEl = $('tip'), waitTipEl = $('wait-tip'), waitCodeEl = $('wait-code');
-const srvEl = $('srv'), codeEl = $('code'), nameEl = $('name');
-const hudRoom = $('hud-room'), hudPing = $('hud-ping'), hudPeople = $('hud-people'), hudDot = $('hud-dot');
-
-let toastTimer = 0;
-function toast(msg) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
-}
-
-function defaultServer() {
-  if (location.protocol === 'http:' || location.protocol === 'https:') {
-    return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-  }
-  return 'ws://127.0.0.1:8080/ws';
-}
-
-function loadPrefs() {
-  try {
-    nameEl.value = localStorage.getItem('magnet.name') || '';
-    srvEl.value = localStorage.getItem('magnet.srv') || defaultServer();
-  } catch (_) {
-    nameEl.value = '';
-    srvEl.value = defaultServer();
-  }
-}
-function savePrefs() {
-  try {
-    localStorage.setItem('magnet.name', nameEl.value.trim());
-    localStorage.setItem('magnet.srv', srvEl.value.trim());
-  } catch (_) {}
-}
-
-function myName() {
-  const v = (nameEl.value || '').trim().slice(0, 12);
-  return v || '玩家' + (100 + Math.floor(Math.random() * 900));
-}
-
-function setTip(msg, isErr) {
-  tipEl.textContent = msg;
-  tipEl.classList.toggle('err', !!isErr);
-}
-
-function showMenu() {
-  mode = 'lobby';
-  menuEl.classList.add('on');
-  waitingEl.classList.remove('on');
-  lobbyEl.hidden = false;
-  document.body.classList.add('lobby-open');
-  document.body.classList.remove('online', 'side0', 'side1');
-  document.body.classList.remove('touch-online');
-  hudRoom.textContent = '—';
-}
-
-function showWaiting() {
-  menuEl.classList.remove('on');
-  waitingEl.classList.add('on');
-  lobbyEl.hidden = false;
-  waitCodeEl.textContent = net.code || '----';
-  waitTipEl.textContent = '等人中…对方「加入房间」输入这个房号';
-}
-
-function hideLobby() {
-  lobbyEl.hidden = true;
-  document.body.classList.remove('lobby-open');
-}
-
-function openWs(url) {
-  return new Promise((resolve, reject) => {
-    let ws;
-    try { ws = new WebSocket(url); } catch (e) { reject(new Error('地址无效')); return; }
-    net.ws = ws;
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (!settled) { settled = true; try { ws.close(); } catch (_) {} reject(new Error('连接超时')); }
-    }, 7000);
-
-    ws.onopen = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      net.open = true;
-      ws.send(JSON.stringify({ t: 'hello', name: myName() }));
-      resolve();
-    };
-    ws.onerror = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      reject(new Error('连不上服务器'));
-    };
-    ws.onmessage = (e) => {
-      let msg;
-      try { msg = JSON.parse(e.data); } catch (_) { return; }
-      handleNet(msg);
-    };
-    ws.onclose = () => {
-      net.open = false;
-      hudDot.classList.add('bad');
-      if (mode === 'online') {
-        toast('与服务器的连接已断开');
-        setTimeout(() => { if (mode === 'online') { leaveOnline(true); } }, 900);
-      }
-    };
-  });
-}
-
-function closeWs() {
-  if (net.ws) {
-    try { net.ws.onclose = null; net.ws.close(); } catch (_) {}
-  }
-  net.ws = null;
-  net.open = false;
-}
-
-function send(obj) {
-  if (net.ws && net.ws.readyState === 1) {
-    try { net.ws.send(JSON.stringify(obj)); } catch (_) {}
-  }
-}
-
-function startOnline(side) {
-  net.side = side;
-  mySide = side;
-  myPolar = 1;
-  myDashSeq = 0;
-  net.snaps = [];
-  net.prev = null;
-  mode = 'online';
-  state = MP.createMatch();
-  document.body.classList.add('online');
-  document.body.classList.toggle('side0', side === 0);
-  document.body.classList.toggle('side1', side === 1);
-  $('hint').innerHTML = side === 0
-    ? '<span class="p1"><b>你 · 蓝方</b>　WASD／方向键 移动 · Q 或 / 切极性 · E 或 . 冲刺</span>'
-    : '<span class="p2"><b>你 · 橙方</b>　WASD／方向键 移动 · Q 或 / 切极性 · E 或 . 冲刺</span>';
-  hudRoom.textContent = '房号 ' + net.code;
-  hudPeople.textContent = (side === 0 ? '蓝 ' : '橙 ') + myName() + ' vs ' + (net.opponent || '对手');
-  hudDot.classList.remove('bad');
-  hideLobby();
-  effects.length = 0;
-}
-
-function leaveOnline(silent) {
-  send({ t: 'leave' });
-  closeWs();
-  net.snaps = [];
-  net.code = '';
-  net.opponent = '';
-  showMenu();
-  if (!silent) setTip('已离开房间');
-}
-
-function handleNet(msg) {
-  switch (msg.t) {
-    case 'hello-server':
-      break;
-    case 'welcome':
-      net.name = msg.name;
-      break;
-    case 'room': {
-      net.code = msg.code;
-      net.side = msg.side;
-      if (msg.names) net.opponent = msg.names[1 - msg.side] || '';
-      if (msg.side === 0 && !msg.full) showWaiting();
-      break;
+function update(dt) {
+  state.time += dt;
+  updateEffects(dt);
+  if (state.gameOver) return;
+  if (state.freeze > 0) {
+    state.freeze -= dt;
+    if (state.freeze <= 0 && state.pendingReset) {
+      state.pendingReset = false;
+      state.message = '';
+      resetPositions();
     }
-    case 'peer-join':
-      net.opponent = msg.name;
-      waitTipEl.textContent = (msg.name || '对手') + ' 已加入，马上开始…';
-      break;
-    case 'start': {
-      const side = net.side;
-      if (Array.isArray(msg.names)) net.opponent = msg.names[1 - side] || '对手';
-      startOnline(side);
-      break;
+    return;
+  }
+
+  const { players, ball } = state;
+
+  for (let i = 0; i < players.length; i++) {
+    const p = players[i];
+    const mv = getMoveInput(i);
+    p.vx += mv.x * CFG.playerAccel * dt;
+    p.vy += mv.y * CFG.playerAccel * dt;
+    const damp = Math.exp(-CFG.playerDamp * dt);
+    p.vx *= damp; p.vy *= damp;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.dashTime > 0) p.dashTime -= dt;
+    if (p.dashCd > 0) p.dashCd -= dt;
+    p.mass = p.dashTime > 0 ? CFG.dashMass : CFG.playerMass;
+  }
+
+  for (const p of players) {
+    const dx = ball.x - p.x, dy = ball.y - p.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 0.5 && dist < CFG.magnetRange) {
+      const effDist = Math.max(dist, 42);
+      const falloff = Math.max(0, 1 - effDist / CFG.magnetRange);
+      const strength = CFG.magnetForce * falloff;
+      const ux = dx / dist, uy = dy / dist;
+      const sign = p.polar === 1 ? -1 : 1;
+      ball.vx += ux * sign * strength * dt;
+      ball.vy += uy * sign * strength * dt;
     }
-    case 'state':
-      if (mode !== 'online') return;
-      net.snaps.push({ rt: performance.now(), d: msg });
-      if (net.snaps.length > 90) net.snaps.splice(0, net.snaps.length - 90);
-      break;
-    case 'pong': {
-      const rtt = Math.round(performance.now() - msg.ts);
-      net.rtt = rtt;
-      hudPing.textContent = rtt + ' ms';
-      break;
-    }
-    case 'peer-left':
-      if (mode === 'online') {
-        toast((msg.name || '对手') + ' 离开了房间');
-        setTimeout(() => { if (mode === 'online') leaveOnline(true); }, 1200);
-      }
-      break;
-    case 'left':
-      if (mode === 'online') {
-        toast('房间已关闭');
-        setTimeout(() => { if (mode === 'online') leaveOnline(true); }, 800);
-      }
-      break;
-    case 'error':
-      setTip(msg.msg || '出错了', true);
-      if (net.pending && net.pending.kind === 'join') { net.pending = null; }
-      break;
+  }
+
+  const bd = Math.exp(-CFG.ballDamp * dt);
+  ball.vx *= bd; ball.vy *= bd;
+  const bs = Math.hypot(ball.vx, ball.vy);
+  if (bs > 1500) { ball.vx *= 1500 / bs; ball.vy *= 1500 / bs; }
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+
+  for (const p of players) collide(p, ball, p.mass, CFG.ballMass, CFG.hitRestBall);
+  collide(players[0], players[1], players[0].mass, players[1].mass, CFG.hitRestPlayer);
+
+  const r = CFG.wallRest;
+  if (ball.y - ball.r < 0)      { ball.y = ball.r;     ball.vy =  Math.abs(ball.vy) * r; }
+  if (ball.y + ball.r > H)      { ball.y = H - ball.r; ball.vy = -Math.abs(ball.vy) * r; }
+
+  const inGoalBand = ball.y > GOAL_TOP && ball.y < GOAL_BOTTOM;
+  if (!inGoalBand) {
+    if (ball.x - ball.r < 0) { ball.x = ball.r;     ball.vx =  Math.abs(ball.vx) * r; }
+    if (ball.x + ball.r > W) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx) * r; }
+  }
+
+  for (const p of players) {
+    if (p.x < p.r)      { p.x = p.r;      if (p.vx < 0) p.vx *= -0.3; }
+    if (p.x > W - p.r)  { p.x = W - p.r;  if (p.vx > 0) p.vx *= -0.3; }
+    if (p.y < p.r)      { p.y = p.r;      if (p.vy < 0) p.vy *= -0.3; }
+    if (p.y > H - p.r)  { p.y = H - p.r;  if (p.vy > 0) p.vy *= -0.3; }
+  }
+
+  if (ball.y > GOAL_TOP && ball.y < GOAL_BOTTOM) {
+    if (ball.x < 0)  { doScore(1); return; }
+    if (ball.x > W)  { doScore(0); return; }
   }
 }
 
-/* ---------- 大厅操作 ---------- */
-async function ensureConnected() {
-  if (net.open && net.ws && net.ws.readyState === 1) return true;
-  const url = (srvEl.value || defaultServer()).trim();
-  savePrefs();
-  setTip('正在连接服务器…');
-  try {
-    await openWs(url);
-    setTip('已连接，房主点「创建房间」拿房号。');
-    return true;
-  } catch (e) {
-    setTip('连不上 ' + url + '：' + (e.message || '') + '。若用 file:// 打开，需要先运行 node server.js 并访问 http://本机IP:8080/game4.html', true);
-    return false;
-  }
-}
-
-$('btn-local').addEventListener('click', () => {
-  savePrefs();
-  closeWs();
-  mode = 'local';
-  state = MP.createMatch();
-  effects.length = 0;
-  document.body.classList.remove('online', 'side0', 'side1');
-  $('hint').innerHTML = '<span class="p1"><b>P1 蓝</b>　WASD 移动 · Q 切极性 · E 冲刺</span>' +
-                        '<span class="p2"><b>P2 橙</b>　方向键 移动 · / 切极性 · . 冲刺</span>';
-  hideLobby();
-});
-
-$('btn-create').addEventListener('click', async () => {
-  if (!(await ensureConnected())) return;
-  net.pending = { kind: 'create' };
-  send({ t: 'create' });
-});
-
-$('btn-join').addEventListener('click', async () => {
-  const code = (codeEl.value || '').replace(/\D/g, '');
-  if (code.length !== 4) { setTip('请输入 4 位房号', true); return; }
-  if (!(await ensureConnected())) return;
-  net.pending = { kind: 'join', code };
-  send({ t: 'join', code });
-});
-
-codeEl.addEventListener('input', () => {
-  codeEl.value = codeEl.value.replace(/\D/g, '').slice(0, 4);
-});
-codeEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('btn-join').click(); });
-
-$('btn-copy').addEventListener('click', async () => {
-  const text = net.code || '';
-  try {
-    await navigator.clipboard.writeText(text);
-    toast('房号已复制：' + text);
-  } catch (_) {
-    toast('房号：' + text);
-  }
-});
-
-$('btn-cancel').addEventListener('click', () => {
-  send({ t: 'leave' });
-  closeWs();
-  showMenu();
-  setTip('已取消，房主点「创建房间」拿房号。');
-});
-
-$('hud-leave').addEventListener('click', () => { leaveOnline(); });
-
-/* ---------- 渲染：状态 → 画面 ---------- */
 function drawBackground() {
   const bg = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 720);
   bg.addColorStop(0, '#0e1626');
@@ -1051,30 +721,22 @@ function drawUI() {
     ctx.save();
     ctx.fillStyle = 'rgba(4,7,14,0.76)';
     ctx.fillRect(0, 0, W, H);
-    const won = state.winner === mySide && mode === 'online';
     const col = state.winner === 0 ? COL.p1.main : COL.p2.main;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 60px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '700 68px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = col;
     ctx.shadowColor = col;
     ctx.shadowBlur = 44;
-    let title;
-    if (mode === 'online') {
-      title = state.winner === mySide ? '你赢了' : '你输了';
-    } else {
-      title = (state.winner === 0 ? 'P1' : 'P2') + ' 获胜';
-    }
-    ctx.fillText(title, W / 2, H / 2 - 30);
+    ctx.fillText((state.winner === 0 ? 'P1' : 'P2') + ' 获胜', W / 2, H / 2 - 30);
     ctx.shadowBlur = 0;
     ctx.font = '500 20px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(210,225,250,0.75)';
-    ctx.fillText(isTouch ? '点击屏幕再来一局' : '按 R 再来一局', W / 2, H / 2 + 60);
+    ctx.fillText(isTouch ? '点击屏幕重新开始' : '按 R 重新开始', W / 2, H / 2 + 60);
     ctx.font = '500 15px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = 'rgba(160,180,210,0.5)';
     ctx.fillText('最终比分  ' + state.scores[0] + ' : ' + state.scores[1], W / 2, H / 2 + 100);
     ctx.restore();
-    void won;
   }
 }
 
@@ -1088,105 +750,27 @@ function render() {
   drawUI();
 }
 
-/* ---------- 联机快照插值 ---------- */
-function lerp(a, b, t) { return a + (b - a) * t; }
-
-function pickPair(nowT) {
-  const s = net.snaps;
-  if (!s.length) return null;
-  if (s.length === 1) return { a: s[0], b: s[0], t: 1 };
-  for (let i = s.length - 1; i > 0; i--) {
-    if (s[i - 1].rt <= nowT && s[i].rt >= nowT) {
-      const span = s[i].rt - s[i - 1].rt;
-      return { a: s[i - 1], b: s[i], t: span > 0 ? (nowT - s[i - 1].rt) / span : 1 };
-    }
-  }
-  const first = s[0], last = s[s.length - 1];
-  if (nowT < first.rt) return { a: first, b: first, t: 1 };
-  return { a: last, b: last, t: 1 };
-}
-
-function detectEffects(b, fromSnap) {
-  const prev = net.prev;
-  const cur = {
-    scores: b.sc.slice(),
-    polar: b.pl.map((p) => p[4]),
-    dashCd: b.pl.map((p) => p[5]),
-    over: !!b.ov,
-  };
-  if (prev) {
-    for (let i = 0; i < 2; i++) {
-      if (cur.scores[i] > prev.scores[i]) {
-        addShock(b.b[0], b.b[1], i === 0 ? COL.p1.rgb : COL.p2.rgb, 190, 0.7);
-      }
-      if (cur.polar[i] !== prev.polar[i]) {
-        const p = b.pl[i];
-        addShock(p[0], p[1], cur.polar[i] === 1 ? COL.attract : COL.repel, 60, 0.35);
-      }
-      if (cur.dashCd[i] > prev.dashCd[i] + 0.3) {
-        const p = b.pl[i];
-        addShock(p[0], p[1], i === 0 ? COL.p1.rgb : COL.p2.rgb, 78, 0.4);
-      }
-    }
-  }
-  net.prev = cur;
-  void fromSnap;
-}
-
-function updateOnlineView() {
-  const nowT = performance.now() - net.delayMs;
-  const pair = pickPair(nowT);
-  if (!pair) return;
-  const a = pair.a.d, b = pair.b.d, t = pair.t;
-
-  const jump = (from, to, lim) => Math.abs(to - from) > lim;
-
-  for (let i = 0; i < 2; i++) {
-    const pa = a.pl[i], pb = b.pl[i];
-    const p = state.players[i];
-    const snap = jump(pa[0], pb[0], 220) || jump(pa[1], pb[1], 220);
-    p.x = snap ? pb[0] : lerp(pa[0], pb[0], t);
-    p.y = snap ? pb[1] : lerp(pa[1], pb[1], t);
-    p.vx = snap ? pb[2] : lerp(pa[2], pb[2], t);
-    p.vy = snap ? pb[3] : lerp(pa[3], pb[3], t);
-    p.polar = pb[4];
-    p.dashCd = pb[5];
-    p.mass = CFG.playerMass;
-  }
-  const bx = jump(a.b[0], b.b[0], 260), by = jump(a.b[1], b.b[1], 260);
-  state.ball.x = bx ? b.b[0] : lerp(a.b[0], b.b[0], t);
-  state.ball.y = by ? b.b[1] : lerp(a.b[1], b.b[1], t);
-  state.scores = b.sc;
-  state.freeze = b.fz;
-  state.message = b.ms || '';
-  state.messageColor = b.mc || '#fff';
-  state.gameOver = !!b.ov;
-  state.winner = b.wn;
-  state.time = b.tm;
-
-  detectEffects(b, a);
-
-  // 丢掉过旧快照
-  const cutoff = nowT - 1200;
-  while (net.snaps.length > 4 && net.snaps[0].rt < cutoff) net.snaps.shift();
-}
-
-/* ---------- 按钮/摇杆 ---------- */
+/* ---------- 触摸检测 ---------- */
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 if (isTouch) document.body.classList.add('touch');
 
-const polarBtns = [document.getElementById('polar1'), document.getElementById('polar2')];
-const dashBtns = [document.getElementById('dash1'), document.getElementById('dash2')];
+const polarBtns = [
+  document.getElementById('polar1'),
+  document.getElementById('polar2'),
+];
+const dashBtns = [
+  document.getElementById('dash1'),
+  document.getElementById('dash2'),
+];
 
 function updatePolarButtons() {
   for (let i = 0; i < 2; i++) {
     const p = state.players[i];
     const btn = polarBtns[i];
     if (!btn) continue;
-    const polar = (mode === 'online' && i === mySide) ? myPolar : p.polar;
-    btn.textContent = polar === 1 ? '吸' : '斥';
-    btn.classList.toggle('attract', polar === 1);
-    btn.classList.toggle('repel', polar === -1);
+    btn.textContent = p.polar === 1 ? '吸' : '斥';
+    btn.classList.toggle('attract', p.polar === 1);
+    btn.classList.toggle('repel', p.polar === -1);
   }
 }
 
@@ -1219,15 +803,15 @@ function setupJoystick(el, index) {
       dy = dy / dist * maxR;
     }
     knob.style.transform = `translate(-50%, -50%) translate(${dx}px, ${dy}px)`;
-    joyInput[index].x = dx / maxR;
-    joyInput[index].y = dy / maxR;
+    inputState[index].x = dx / maxR;
+    inputState[index].y = dy / maxR;
   }
 
   function reset() {
     activeId = null;
     knob.style.transform = 'translate(-50%, -50%)';
-    joyInput[index].x = 0;
-    joyInput[index].y = 0;
+    inputState[index].x = 0;
+    inputState[index].y = 0;
   }
 
   el.addEventListener('pointerdown', e => {
@@ -1271,115 +855,37 @@ function setupButton(el, onPress) {
   el.addEventListener('pointerleave', () => el.classList.remove('pressed'));
 }
 
-function onPolar(i) {
-  if (mode === 'local') {
-    const ev = [];
-    togglePolarLocal(i, ev);
-    applyEvents(ev);
-    updatePolarButtons();
-  } else if (mode === 'online' && i === mySide) {
-    myPolar = myPolar === 1 ? -1 : 1;
-    updatePolarButtons();
-  }
-}
-
-function onDash(i) {
-  if (mode === 'local') {
-    const ev = [];
-    dashLocal(i, ev);
-    applyEvents(ev);
-  } else if (mode === 'online' && i === mySide) {
-    myDashSeq++;
-  }
-}
-
 setupJoystick(document.getElementById('joy1'), 0);
 setupJoystick(document.getElementById('joy2'), 1);
-setupButton(polarBtns[0], () => onPolar(0));
-setupButton(polarBtns[1], () => onPolar(1));
-setupButton(dashBtns[0], () => onDash(0));
-setupButton(dashBtns[1], () => onDash(1));
-
-/* ---------- 事件 → 特效 ---------- */
-function applyEvents(ev) {
-  for (const e of ev) {
-    if (e.type === 'score') {
-      const rgb = e.who === 0 ? COL.p1.rgb : COL.p2.rgb;
-      addShock(e.x, e.y, rgb, 190, 0.7);
-    } else if (e.type === 'polar') {
-      const p = state.players[e.i];
-      addShock(p.x, p.y, e.polar === 1 ? COL.attract : COL.repel, 60, 0.35);
-    } else if (e.type === 'dash') {
-      const p = state.players[e.i];
-      addShock(p.x, p.y, p.rgb, 78, 0.4);
-    }
-  }
-}
-
-/* ---------- 重开 ---------- */
-function restartLocal() {
-  state = MP.createMatch();
-  state.serveDir = Math.random() < 0.5 ? 1 : -1;
-  MP.resetPositions(state);
-  effects.length = 0;
-  joyInput[0].x = joyInput[0].y = 0;
-  joyInput[1].x = joyInput[1].y = 0;
-  updatePolarButtons();
-}
-
-function requestRematch() {
-  if (mode === 'online') {
-    send({ t: 'rematch' });
-    toast('已请求再来一局');
-  } else if (mode === 'local') {
-    restartLocal();
-  }
-}
+setupButton(polarBtns[0], () => togglePolar(0));
+setupButton(polarBtns[1], () => togglePolar(1));
+setupButton(dashBtns[0], () => tryDash(0));
+setupButton(dashBtns[1], () => tryDash(1));
 
 /* ---------- 键盘 ---------- */
 window.addEventListener('keydown', e => {
   const c = e.code;
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Slash', 'Period'].includes(c)) {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Slash','Period'].includes(c)) {
     e.preventDefault();
   }
-  if (e.repeat) { keysDown.add(c); return; }
-
-  if (mode === 'online') {
-    if (c === 'KeyQ' || c === 'Slash') { onPolar(mySide); }
-    else if (c === 'KeyE' || c === 'Period') { onDash(mySide); }
-    else if (c === 'KeyR' && state.gameOver) { requestRematch(); }
-  } else if (mode === 'local') {
-    if (c === 'KeyR' && state.gameOver) { restartLocal(); return; }
-    const polarSide = MP.KEYMAPS.findIndex(k => k.polar === c);
-    if (polarSide !== -1) {
-      const ev = [];
-      MP.requestPolar(state, polarSide, ev);
-      applyEvents(ev);
-      updatePolarButtons();
-    } else {
-      const dashSide = MP.KEYMAPS.findIndex(k => k.dash === c);
-      if (dashSide !== -1) {
-        const ev = [];
-        MP.requestDash(state, dashSide, readMove(dashSide), ev);
-        applyEvents(ev);
-      }
-    }
+  if (!e.repeat) {
+    if (c === 'KeyR' && state.gameOver) { restart(); return; }
+    handleAction(c);
   }
   keysDown.add(c);
 });
 window.addEventListener('keyup', e => keysDown.delete(e.code));
 window.addEventListener('blur', () => {
   keysDown.clear();
-  joyInput[0].x = joyInput[0].y = 0;
-  joyInput[1].x = joyInput[1].y = 0;
+  inputState[0].x = inputState[0].y = 0;
+  inputState[1].x = inputState[1].y = 0;
 });
 
-/* ---------- 点击重开 ---------- */
+/* ---------- 触摸重开 ---------- */
 document.getElementById('wrap').addEventListener('pointerdown', e => {
-  if (mode === 'lobby') return;
   if (state.gameOver) {
     e.preventDefault();
-    requestRematch();
+    restart();
   }
 });
 
@@ -1401,22 +907,6 @@ window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 150));
 resize();
 
-/* ---------- 输入上行 ---------- */
-function pumpOnlineInput(dt) {
-  if (mode !== 'online' || !net.open) return;
-  net.sendAcc += dt;
-  if (net.sendAcc >= 1 / 30) {
-    net.sendAcc = 0;
-    const mv = readMove(mySide);
-    send({ t: 'in', x: Math.round(mv.x * 1000) / 1000, y: Math.round(mv.y * 1000) / 1000, p: myPolar, d: myDashSeq });
-  }
-  net.pingAcc += dt;
-  if (net.pingAcc >= 2) {
-    net.pingAcc = 0;
-    send({ t: 'ping', ts: performance.now() });
-  }
-}
-
 /* ---------- 主循环 ---------- */
 let lastT = performance.now();
 let uiTick = 0;
@@ -1424,42 +914,17 @@ function loop(now) {
   let dt = (now - lastT) / 1000;
   lastT = now;
   if (dt > 1 / 30) dt = 1 / 30;
-  if (dt < 0) dt = 0;
-
-  if (mode === 'local') {
-    if (state.gameOver) {
-      // 保持静止，等待重开
-    } else {
-      const ev = [];
-      MP.step(state, dt, [readMove(0), readMove(1)], ev);
-      applyEvents(ev);
-    }
-  } else if (mode === 'online') {
-    updateOnlineView();
-    pumpOnlineInput(dt);
-  }
-  updateEffects(dt);
-
+  update(dt);
   render();
-
   uiTick += dt;
   if (uiTick > 0.05) {
     uiTick = 0;
     updateDashButtons();
-    updatePolarButtons();
   }
   requestAnimationFrame(loop);
 }
 
-/* ---------- 启动 ---------- */
-loadPrefs();
-if (location.protocol === 'file:') {
-  setTip('当前是直接打开文件（file://），联机需要先启动服务端：node server.js，再用 http://本机IP:8080/game4.html 打开。单机同屏可以直接玩。', true);
-}
-if (location.protocol.startsWith('http') && srvEl.value.includes('/ws') === false) {
-  srvEl.value = defaultServer();
-}
-updatePolarButtons();
+resetPositions();
 requestAnimationFrame(loop);
 
 })();
