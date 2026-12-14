@@ -20,7 +20,7 @@ Ricardo/
 │   ├── game3.html             Game 3 · 深渊
 │   └── oneclick.mp3           该游戏的点击音效
 └── game4/
-    └── game4.html             Game 4 · 苍穹（无外部依赖）
+    └── game4.html             Game 4 · 星轨弹射（无外部依赖）
 ```
 
 每个游戏文件夹都是自包含的：它需要的音频就在同一个文件夹里，路径仍是相对路径，
