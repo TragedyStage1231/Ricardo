@@ -257,6 +257,8 @@
             color: #34495e; text-decoration: none; transition: all 0.3s; font-weight: 600;
         }
         .game-item:hover { background: #fff; border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(108, 178, 235, 0.2); }
+        .game-item .gi-note { display: block; font-size: 11px; font-weight: 500; color: #7d8ea6; margin-top: 3px; letter-spacing: .5px; }
+        .game-item.disabled { opacity: .45; cursor: not-allowed; pointer-events: none; border-style: dashed; }
         .close-btn { background: transparent; border: none; color: #95a5a6; font-size: 1rem; cursor: pointer; transition: 0.3s; }
         .close-btn:hover { color: #e74c3c; }
     </style>
@@ -379,11 +381,11 @@
         <div class="modal-content">
             <h2>选择游戏</h2>
             <div class="game-list">
-                <a href="game1/game1.html" class="game-item">Game 1 · 启程</a>
-                <a href="game2/game2.html" class="game-item">Game 2 · 迷境</a>
-                <a href="game3/game3.html" class="game-item">Game 3 · 深渊</a>
-                <a href="game4/game4.html" class="game-item">Game 4 · 苍穹</a>
-                <a href="game5/game5.html" class="game-item">Game 5 · 终焉</a>
+                <a href="game1/game1.html" class="game-item">Game 1 · 规则怪谈<span class="gi-note">启程</span></a>
+                <a href="game2/game2.html" class="game-item">Game 2 · 暗域幸存者<span class="gi-note">迷境</span></a>
+                <a href="game3/game3.html" class="game-item">Game 3 · Cards<span class="gi-note">深渊</span></a>
+                <a href="game4/game4.html" class="game-item">Game 4 · 磁力推球<span class="gi-note">苍穹（重建中）</span></a>
+                <div class="game-item disabled">Game 5 · 终焉（暂无内容）</div>
             </div>
             <button class="close-btn" onclick="toggleGameModal(false)">关闭</button>
         </div>
@@ -418,7 +420,7 @@
         });
 
         // ================= 2. 全局点击音效 & 水波纹 =================
-        const clickAudio = new Audio('HomeOneclick.mp3');
+        const clickAudio = new Audio('game3/oneclick.mp3');
         document.body.addEventListener('click', function(e) {
             clickAudio.currentTime = 0;
             clickAudio.play().catch(() => {});

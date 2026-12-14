@@ -19,6 +19,10 @@ body{background:#0a0a10;color:#dcdce6;font-family:system-ui,sans-serif;max-width
   padding:0;margin:0;user-select:none;
 }
 #musicBtn:hover{background:rgba(126,92,232,1);}
+#homeLink{position:fixed;top:14px;left:14px;z-index:10000;font-size:13px;color:#cfd8ff;
+  background:rgba(20,16,40,.78);border:1px solid rgba(160,140,255,.35);border-radius:999px;
+  padding:8px 13px;text-decoration:none;backdrop-filter:blur(4px);font-family:inherit;}
+#homeLink:hover{background:rgba(60,40,120,.9);}
 #musicBtn.playing{animation:musicSpin 3s linear infinite;}
 @keyframes musicSpin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
 
@@ -98,6 +102,8 @@ input[type=number]{width:62px;padding:6px;font-size:15px;background:#20202e;colo
 </style>
 </head>
 <body>
+
+<a href="../index.html" id="homeLink" title="返回主页">← 主页</a>
 
 <!-- 音乐按钮 -->
 <button type="button" id="musicBtn" title="播放/暂停">🎵</button>
