@@ -255,47 +255,47 @@
  * ============================================================ */
 
 const ROLES = {
-  zhangxiang: { name: "张响", short: "响", title: "封印者", hp: 28, color: "#7c9cff",
+  zhangxiang: { name: "张响", short: "响", title: "封印者", hp: 36, color: "#7c9cff",
     resource: { name: "洞察", icon: "👁", max: 3, init: 1, turnStart: 1, detail: "回合开始 +1，上限 3。" },
     skill: { name: "推演", type: "buff", cost: 0, resCost: 2, desc: "封印对手 1 张（下回合不可用），抽 1 张" },
     ultimate: { name: "万卷归宗", desc: "封印对手 2 张最高费牌，造成 5 伤，抽 2 张" } },
-  zhangsien: { name: "张思恩", short: "恩", title: "维持者", hp: 30, color: "#ffb347",
+  zhangsien: { name: "张思恩", short: "恩", title: "维持者", hp: 38, color: "#ffb347",
     resource: { name: "士气", icon: "🚩", max: 5, init: 0, detail: "每出一张牌 +1，上限 5。士气≥3 伤害+1，≥5 伤害+2。" },
     skill: { name: "号令", type: "buff", cost: 0, resCost: 4, desc: "下一张攻击牌伤害翻倍，回合结束士气清零" },
     ultimate: { name: "誓师", desc: "造成 5 + 士气×2 伤害" } },
-  zhiyuchen: { name: "智宇晨", short: "晨", title: "转化者", hp: 32, color: "#4fc3f7",
+  zhiyuchen: { name: "智宇晨", short: "晨", title: "转化者", hp: 40, color: "#4fc3f7",
     resource: { name: "护盾", icon: "🛡", max: 6, init: 2, detail: "每累计造成 2 伤 +1 护盾，上限 6。护盾 2 回合消失。" },
     skill: { name: "转化", type: "burst", cost: 1, resCost: "all", desc: "消耗全部护盾：二选一 —— 造成等量伤害 或 每2护盾换1能量" },
     ultimate: { name: "守护领域", desc: "接下来 3 回合每回合：+1 能量 +1 护盾 +2 生命 +1 抽牌" } },
-  yangkaidong: { name: "杨开冬", short: "冬", title: "赌血者", hp: 28, color: "#ef5350",
+  yangkaidong: { name: "杨开冬", short: "冬", title: "赌血者", hp: 36, color: "#ef5350",
     resource: { name: "怒气", icon: "🔥", max: 10, init: 0, detail: "受伤 +3 怒气，上限 10。血量≤50%攻击+2，≤30%攻击+5。" },
     skill: { name: "狂血", type: "burst", cost: 1, resCost: 5, desc: "造成 已损失血量÷2 的伤害（无视护盾）" },
     ultimate: { name: "血战", desc: "损失当前血量的一半，造成该血量 1.5 倍伤害（无视护盾）" } },
-  lubiao: { name: "陆标", short: "标", title: "反制者", hp: 30, color: "#81c784",
+  lubiao: { name: "陆标", short: "标", title: "反制者", hp: 38, color: "#81c784",
     resource: { name: "幽默", icon: "😄", max: 4, init: 0, detail: "每出一张牌 +1，上限 4。对手每出一张攻击牌你回 1 血（每回合最多 1 次）。" },
     skill: { name: "精神防御", type: "buff", cost: 0, resCost: 2, desc: "本回合受到伤害减半" },
     ultimate: { name: "满堂彩", desc: "回复 8 生命，本回合受伤减半" } },
-  rou: { name: "柔", short: "柔", title: "记仇者", hp: 28, color: "#f06292",
+  rou: { name: "柔", short: "柔", title: "记仇者", hp: 36, color: "#f06292",
     resource: { name: "仇恨", icon: "💢", max: 9, init: 0, detail: "受伤 +1，上限 9。每次受伤攻击者叠 1 层记仇（2 回合）。" },
     skill: { name: "揪住不放", type: "burst", cost: 1, resCost: "all", desc: "造成 2+仇恨 + 对手记仇层数×2 伤害" },
     ultimate: { name: "一报还一报", desc: "记仇敌人受 12 伤（无视护盾）；无记仇 8 伤" } },
-  xi: { name: "汐", short: "汐", title: "偷取者", hp: 26, color: "#ba68c8",
+  xi: { name: "汐", short: "汐", title: "偷取者", hp: 34, color: "#ba68c8",
     resource: { name: "筹码", icon: "🪙", max: 5, init: 0, detail: "每累计造成 3 伤 +1，上限 5。" },
     skill: { name: "利用", type: "control", cost: 0, resCost: 3, desc: "偷对手 2 能量，抽对手 1 张（本回合耗能-1，攻击伤害减半）" },
     ultimate: { name: "过河拆桥", desc: "偷取对手全部能量，造成 8 伤害" } },
-  gu: { name: "顾", short: "顾", title: "伪装者", hp: 28, color: "#4db6ac",
+  gu: { name: "顾", short: "顾", title: "伪装者", hp: 36, color: "#4db6ac",
     resource: { name: "伪装", icon: "🎭", max: 3, init: 1, detail: "回合结束未出攻击牌 +1（上限 3）；出攻击牌清零。每层减伤 1。" },
     skill: { name: "装弱", type: "burst", cost: 1, resCost: "all", desc: "1层2伤1回，2层4伤3回，3层7伤5回；本回合无法再出牌" },
     ultimate: { name: "苦肉计", desc: "造成 10 伤害，回复 8 生命" } },
-  zhiban: { name: "智板", short: "板", title: "抗压者", hp: 27, color: "#ffd54f",
+  zhiban: { name: "智板", short: "板", title: "抗压者", hp: 35, color: "#ffd54f",
     resource: { name: "论据", icon: "💬", max: 5, init: 0, detail: "对手出牌/技能 +1，上限 5。论据≥3 时受到伤害 -1。" },
     skill: { name: "反驳", type: "buff", cost: 0, resCost: 2, desc: "本回合受伤减半，每次受伤抽 1 张" },
     ultimate: { name: "诡辩", desc: "造成 论据×2 伤害，对手下回合能量 -2" } },
-  lujiancheng: { name: "陆建成", short: "陆", title: "控场者", hp: 30, color: "#f59e0b",
+  lujiancheng: { name: "陆建成", short: "陆", title: "控场者", hp: 38, color: "#f59e0b",
     resource: { name: "风度", icon: "🎩", max: 6, init: 2, detail: "每失去 1 张手牌（非打出）+2 风度，上限 6。" },
     skill: { name: "夺牌", type: "control", cost: 0, resCost: 0, desc: "消耗 n 能量 + n 风度，对手弃 n 张牌" },
     ultimate: { name: "全部拿来", desc: "抢走对手所有手牌，对手接下来 2 回合交牌" } },
-  shuangwu: { name: "爽唔", short: "爽", title: "送牌者", hp: 26, color: "#ec4899",
+  shuangwu: { name: "爽唔", short: "爽", title: "送牌者", hp: 34, color: "#ec4899",
     resource: { name: "精力", icon: "💪", max: 5, init: 0, detail: "交任意张牌，每张 +1 精力（每回合限 1 次）。" },
     skill: { name: "扎啤", type: "control", cost: 1, resCost: 0, specialCd: 4, desc: "清除自身所有负面效果（同无懈可击主动，CD 4），可在反制窗口使用" },
     ultimate: { name: "暴力炸精", desc: "交换双方普通手牌（3 能量 + 4 精力）" } }
@@ -319,7 +319,7 @@ const CARDS = {
   ambush:     { name: "埋伏",   cost: 2, type: "delay",   desc: "2 回合后对对手造成 8 伤" },
   curse:      { name: "诅咒",   cost: 1, type: "delay",   desc: "对手 2 回合后失去 4 生命并弃 1 张牌" },
   buildup:    { name: "蓄势",   cost: 1, type: "retain",  desc: "3 伤；本回合首张牌则额外 +3（共 6 伤）" },
-  cleanse:    { name: "无懈可击", cost: 1, type: "cleanse", desc: "主动：清负面+移除埋伏；反制：对手出牌后 0.8 秒内点击可抵消" }
+  cleanse:    { name: "无懈可击", cost: 1, type: "cleanse", desc: "主动：清负面+移除埋伏；反制：对手出牌后 1.2 秒内点击可抵消" }
 };
 
 const DECK_LIST = [
@@ -338,14 +338,14 @@ const DECK_LIST = [
 ];
 
 const MAX_ENERGY = 6;
-const ENERGY_PER_TURN = 2;
-const HAND_LIMIT = 6;
-const INITIAL_HAND = 2;
+const ENERGY_PER_TURN = 3;
+const HAND_LIMIT = 8;
+const INITIAL_HAND = 3;
 const SHIELD_MAX = 5;
 const SHIELD_TURNS = 2;
 const TRAP_TURNS = 2;
 const SKILL_CD = 3;
-const COUNTER_WINDOW_MS = 800;
+const COUNTER_WINDOW_MS = 1200;
 
 const clickAudio = new Audio("oneclick.mp3");
 clickAudio.volume = 0.4;
@@ -914,7 +914,7 @@ function startTurn(i) {
   tickShields(p); tickPending(p); tickTrap(p);
   if (state.over) return;
 
-  if (!p.started) { p.started = true; p.energy = 3; }
+  if (!p.started) { p.started = true; p.energy = 3 + (i === 1 ? 1 : 0); }
   else if (p.noEnergyGain) { p.noEnergyGain = false; log(`${p.name} 被封锁，本回合不获得能量`); }
   else p.energy = Math.min(MAX_ENERGY, Math.max(0, p.energy + ENERGY_PER_TURN + (p.energyBonus || 0)));
   p.energyBonus = 0;
@@ -995,7 +995,7 @@ function endTurnAI() {
 }
 
 function maybeAITurn(i) {
-  if (state.mode === "ai" && i === 1 && !state.over) setTimeout(aiStep, 400);
+  if (state.mode === "ai" && i === 1 && !state.over) setTimeout(safeAIStep, 400);
 }
 
 function promptHandOver(p, onDone) {
@@ -1711,11 +1711,22 @@ function scoreForAI(cardKey, p, o) {
   return 5;
 }
 
+function safeAIStep() {
+  if (state.over || state.mode !== "ai" || state.current !== 1) return;
+  try { aiStep(); }
+  catch (e) {
+    console.error("AI 出错，跳过本回合:", e);
+    state.busy = false;
+    if (state.phase === "play") { try { endTurnAI(); } catch (e2) { console.error(e2); } }
+    else setTimeout(safeAIStep, 400);
+  }
+}
+
 function aiStep() {
   if (state.over || state.current !== 1 || state.mode !== "ai") return;
-  if (state.busy) { setTimeout(aiStep, 300); return; }
-  if (state.counterWindow && state.counterWindow.active) { setTimeout(aiStep, 300); return; }
-  if (state.phase !== "play") { setTimeout(aiStep, 300); return; }
+  if (state.busy) { setTimeout(safeAIStep, 300); return; }
+  if (state.counterWindow && state.counterWindow.active) { setTimeout(safeAIStep, 300); return; }
+  if (state.phase !== "play") { setTimeout(safeAIStep, 300); return; }
   const p = state.players[1]; const opp = state.players[0];
   if (p.frozen) { setTimeout(() => endTurnAI(), 500); return; }
   if (p.cannotPlayMoreThisTurn) { setTimeout(() => endTurnAI(), 500); return; }
@@ -1794,7 +1805,7 @@ function playCardFromAI(index) {
     log(`电脑 使用无懈可击`);
     useWuxieActive(p);
     render();
-    setTimeout(() => { if (!state.over) aiStep(); }, 550);
+    setTimeout(safeAIStep, 550);
     return;
   }
 
@@ -1828,10 +1839,10 @@ function playCardFromAI(index) {
         const stolen = opp2.hand.splice(sel, 1)[0];
         stolen.isNew = true; p2.hand.push(stolen); log(`电脑 偷走「${CARDS[stolen.key].name}」`); onLoseCard(opp2, 1);
       }
-      render(); setTimeout(() => { if (!state.over) aiStep(); }, 550); return;
+      render(); setTimeout(safeAIStep, 550); return;
     }
     execCardEffect(1, cardObj.key, comboBonus, cardObj);
-    render(); setTimeout(() => { if (!state.over) aiStep(); }, 550);
+    render(); setTimeout(safeAIStep, 550);
   };
 
   setTimeout(() => { tryCounter(1, cardObj, execFn); }, 280);
@@ -1839,6 +1850,7 @@ function playCardFromAI(index) {
 
 function useSkillFromAI() {
   const p = state.players[1]; const role = ROLES[p.role]; const opp = state.players[0];
+  const sk = role.skill;
   if (p.role === "lujiancheng") {
     const maxN = Math.min(normalHand(opp).length, p.energy, p.resource);
     const n = Math.max(1, Math.min(maxN, 2));
@@ -1846,7 +1858,7 @@ function useSkillFromAI() {
     lockBusy(1500); playClick(1.3); pulseAvatar(1); banner(role.skill.name, role.color);
     log(`电脑 夺牌：消耗 ${n} 能量 + ${n} 风度`);
     render();
-    setTimeout(() => { promptOpponentDiscard(opp, n, () => { render(); setTimeout(() => { if (!state.over) aiStep(); }, 550); }); }, 400); return;
+    setTimeout(() => { promptOpponentDiscard(opp, n, () => { render(); setTimeout(safeAIStep, 550); }); }, 400); return;
   }
   if (p.role === "zhangxiang") {
     const sk = role.skill;
@@ -1857,7 +1869,7 @@ function useSkillFromAI() {
     draw(p, 1, true);
     lockBusy(600); playClick(1.3); pulseAvatar(1); banner(sk.name, role.color);
     log(`电脑 推演，封印了一张牌`);
-    render(); setTimeout(() => { if (!state.over) aiStep(); }, 550); return;
+    render(); setTimeout(safeAIStep, 550); return;
   }
   if (p.role === "zhiyuchen") {
     const sk = role.skill;
@@ -1866,14 +1878,14 @@ function useSkillFromAI() {
     if (shieldAmt > 0) dealDamage(1, 0, shieldAmt, { isAttack: true });
     lockBusy(900); playClick(1.3); pulseAvatar(1); banner(sk.name, role.color);
     log(`电脑 转化 ${shieldAmt} 护盾 → ${shieldAmt} 伤害`);
-    render(); setTimeout(() => { if (!state.over) aiStep(); }, 550); return;
+    render(); setTimeout(safeAIStep, 550); return;
   }
   if (p.role === "shuangwu") {
     const sk = role.skill;
     p.energy -= sk.cost; p.skillCd = getSkillCd(role);
     lockBusy(600); playClick(1.3); pulseAvatar(1); banner(sk.name, role.color);
     useWuxieActive(p);
-    render(); setTimeout(() => { if (!state.over) aiStep(); }, 550); return;
+    render(); setTimeout(safeAIStep, 550); return;
   }
   let resCost = sk.resCost === "all" ? p.resource : sk.resCost;
   p.energy -= sk.cost; subRes(p, resCost); p.skillCd = getSkillCd(role);
@@ -1892,7 +1904,7 @@ function useSkillFromAI() {
       case "zhiban": p.damageHalfThisTurn = true; p.drawOnHurtThisTurn = true; break;
     }
     render();
-    setTimeout(() => { if (!state.over) aiStep(); }, 550);
+    setTimeout(safeAIStep, 550);
   }, 350);
 }
 
@@ -1911,7 +1923,7 @@ function useUltimateFromAI() {
     else if (p.role === "shuangwu") { doShuangwuUlt(p); }
     else { execUltimate(1, savedRes); }
     render();
-    setTimeout(() => { if (!state.over) aiStep(); }, 550);
+    setTimeout(safeAIStep, 550);
   }, 500);
 }
 
